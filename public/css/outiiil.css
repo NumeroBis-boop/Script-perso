@@ -1,0 +1,4643 @@
+/***********************************************************************
+ *                                                                     *
+ *     CSS générique des éléments d'Outiiil                            *
+ *                                                                     *
+ **********************************************************************/
+
+/* Fzzz : charte commune à tous les ajouts de l'extension, sur toutes les
+ * pages. Police : celle du jeu (héritée), jamais imposée. Quatre tailles,
+ * quatre couleurs de sens ; gras pour les titres et les valeurs clés,
+ * italique pour les notes seulement. Les couleurs demandées pour la
+ * messagerie (types de messages) et les graphiques restent à part. */
+:root {
+  /* tailles */
+  --fzzz-titre: 1.1em; /* titres d'encarts */
+  --fzzz-normal: 1em;
+  --fzzz-reduit: 0.9em; /* contenu secondaire, boutons de barre */
+  --fzzz-petit: 0.8em; /* notes, boutons dans les tableaux */
+  /* couleurs de sens, lisibles sur le fond beige du jeu */
+  --fzzz-succes: #287a36;
+  --fzzz-erreur: #b00020;
+  --fzzz-alerte: #9c4b00;
+  --fzzz-info: #31708f;
+  /* avances de la page Convois : plus vert que --fzzz-succes, à même clarté (même contraste),
+     pour ne pas se confondre avec le bleu de la place libre (demande du 22/12/2026) */
+  --fzzz-avance: #1a7a0a;
+  --fzzz-secondaire: #555;
+  /* sur fond sombre (infobulles, encadrés de la colonne) */
+  --fzzz-succes-clair: #27ae60;
+}
+
+/* Un navigateur de téléphone (Firefox Android, aussi Chrome) grossit le texte
+ * d'un bloc large qui en contient beaucoup, jusqu'à 1,5 fois : les blocs de
+ * l'extension l'étaient (info-bulle des délais 20/11/2026, Préférences 21/11,
+ * conseil du Bouclier 28/11), pas les cellules étroites du jeu. Leur texte
+ * garde sa taille, comme celui du jeu ; <html> porte aussi des classes o_.
+ * Un champ ou un bouton suit son parent : posé parmi ceux du jeu, il en garde
+ * la taille (« GIF » du chat plus grand qu'« Envoyer », téléphone, 06/12/2026).
+ * Les messages du chat (et leur « citer ») et ses boutons de mise en forme sans
+ * Compte+ sont parmi ceux du jeu : grossis comme lui, comme la réplique du
+ * défenseur posée sous le résultat du simulateur de combat. */
+:is([class^="o_"], [class*=" o_"], [id^="o_"]):not(html):not(input):not(button):not(select):not(
+    textarea
+  ):not(.o_parsed):not([id^="o_cite"]):not(.o_group_bouton_chat):not([id^="o_msg"]):not(
+    .o_simuReplique
+  ) {
+  -moz-text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+/* couleur */
+.black {
+  color: #000;
+}
+.green {
+  color: var(--fzzz-succes) !important;
+}
+.green_light {
+  color: #77ff4d;
+}
+.red {
+  color: var(--fzzz-erreur) !important;
+}
+.red_light {
+  color: #ff4d4d;
+}
+.red_xlight {
+  color: #ff8579;
+}
+.blue {
+  color: blue;
+}
+.blue_light {
+  color: #3da7cd !important;
+}
+.orange {
+  color: var(--fzzz-alerte);
+}
+.violet {
+  color: #6d3a8a;
+}
+.marron {
+  color: #ab6100;
+}
+.marron_dark {
+  color: #532f01;
+}
+/* formatage texte */
+.centre {
+  text-align: center;
+}
+.left {
+  text-align: left;
+}
+.right {
+  text-align: right;
+}
+.small {
+  font-size: var(--fzzz-petit);
+}
+/* Fzzz : texte secondaire, note (petite, italique, grisée), succès sur fond sombre */
+.o_secondaire {
+  color: var(--fzzz-secondaire);
+}
+.o_note {
+  font-size: var(--fzzz-petit);
+  font-style: italic;
+  color: var(--fzzz-secondaire);
+}
+.o_succesClair {
+  color: var(--fzzz-succes-clair);
+}
+.reduce {
+  font-size: var(--fzzz-reduit) !important;
+}
+.souligne:hover {
+  text-decoration: underline;
+}
+.gras {
+  font-weight: bold !important;
+}
+/* display */
+.o_marginT0 {
+  margin-top: 0;
+}
+.o_marginT15 {
+  margin-top: 15px !important;
+}
+.o_maxWidth {
+  width: 100%;
+}
+.cursor {
+  cursor: pointer;
+}
+.cursor_copy {
+  cursor: copy;
+}
+.clear {
+  clear: both;
+}
+/* form */
+html:not(.o_origineGenerale):not(.o_sans_styleFormulaires) input[type="button"][disabled],
+html:not(.o_origineGenerale):not(.o_sans_styleFormulaires) button[disabled] {
+  color: #c0c0c0;
+}
+html:not(.o_origineGenerale):not(.o_sans_styleFormulaires) input[type="checkbox"],
+html:not(.o_origineGenerale):not(.o_sans_styleFormulaires) input[type="radio"],
+.o_vAlign {
+  vertical-align: middle;
+  position: relative;
+  bottom: 1px;
+}
+html:not(.o_origineGenerale):not(.o_sans_styleFormulaires) input[type="radio"] {
+  bottom: 2px;
+}
+html:not(.o_origineGenerale):not(.o_sans_styleFormulaires) input[type="number"] {
+  width: 175px;
+}
+html:not(.o_origineGenerale):not(.o_sans_styleFormulaires) select {
+  font-size: 1em;
+}
+html:not(.o_origineGenerale):not(.o_sans_styleFormulaires) textarea {
+  -moz-box-sizing: border-box;
+}
+html:not(.o_origineGenerale):not(.o_sans_styleFormulaires) input:required,
+html:not(.o_origineGenerale):not(.o_sans_styleFormulaires) select:required {
+  box-shadow: none;
+}
+
+/***********************************************************************
+ *                                                                     *
+ *     CSS particulier des éléments d'Outiiil                          *
+ *                                                                     *
+ **********************************************************************/
+
+.f_success {
+  color: #3c763d;
+  background-color: #dff0d8;
+  border-color: #d6e9c6;
+}
+.f_error {
+  color: #a94442;
+  background-color: #f2dede;
+  border-color: #ebccd1;
+}
+.f_warning {
+  background-color: #fcf8e3;
+  border-color: #faebcc;
+  color: #8a6d3b;
+}
+.f_info {
+  background-color: #d9edf7;
+  border-color: #bce8f1;
+  color: #31708f;
+}
+/* Highlight effect */
+.highlight_error {
+  animation: HighlightError 3s linear infinite;
+}
+@keyframes HighlightError {
+  0% {
+    box-shadow: none;
+  }
+  50% {
+    box-shadow: 0px 0px 1px 1px #ff8579;
+  }
+  100% {
+    box-shadow: none;
+  }
+}
+
+.highlight_success {
+  animation: HighlightSuccess 3s linear infinite;
+}
+@keyframes HighlightSuccess {
+  0% {
+    box-shadow: none;
+  }
+  50% {
+    box-shadow: 0px 0px 1px 0px #9bff79;
+  }
+  100% {
+    box-shadow: none;
+  }
+}
+
+/* bouton groupé */
+.o_group_bouton {
+  display: inline-block;
+  position: relative;
+  border: 1px solid #665832;
+}
+.o_group_bouton > span:not(:last-child) {
+  border-right: solid 1px #a98d43;
+}
+/* Formualire */
+.group {
+  position: relative;
+  width: 250px;
+  margin-top: 30px;
+  margin-left: 10px;
+}
+.o_button {
+  cursor: pointer;
+  font-size: 1.1em;
+  padding: 6px 20px;
+  border-width: 0px;
+  transition: box-shadow 0.5s ease-in-out;
+}
+.o_button:hover {
+  box-shadow: inset 0px 0px 10px 0px #aba;
+}
+/* boîtes Préférences et Combat : une seule taille, même dans un paragraphe en
+   petit (mot de passe du site, adresse du script) ou le tableau du simulateur */
+:is(#o_boiteParametre, #o_boiteCombat) .o_button {
+  font-size: calc(1.1 * 0.9rem);
+}
+.o_input {
+  background-color: inherit;
+  font-size: 15px;
+  padding: 10px 10px 10px 5px;
+  display: block;
+  width: 250px;
+  border: none;
+  border-bottom: 1px solid #757575;
+  -moz-appearance: none;
+  -webkit-appearance: none;
+  text-indent: 1px;
+  text-overflow: "";
+}
+.o_input:focus {
+  outline: none;
+}
+.o_checkbox {
+  float: right;
+}
+.o_number {
+  width: 100%;
+}
+.o_number > input {
+  width: 100%;
+}
+.o_inputColor {
+  position: absolute;
+  right: 5px;
+  top: 10px;
+}
+.o_label {
+  font-size: 15px;
+  font-weight: normal;
+  position: absolute;
+  pointer-events: none;
+  left: 5px;
+  top: 10px;
+  transition: 0.2s ease all;
+}
+.o_input:focus ~ .o_label,
+.o_input:valid ~ .o_label {
+  top: -20px;
+  font-size: 12px;
+}
+.o_inputBar {
+  position: relative;
+  display: block;
+  width: 250px;
+}
+.o_inputBar:before,
+.o_inputBar:after {
+  content: "";
+  height: 2px;
+  width: 0;
+  bottom: 1px;
+  position: absolute;
+  background: #5264ae;
+  transition: 0.2s ease all;
+}
+.o_inputBar:before {
+  left: 50%;
+}
+.o_inputBar:after {
+  right: 50%;
+}
+.o_input:focus ~ .o_inputBar:before,
+.o_input:focus ~ .o_inputBar:after {
+  width: 50%;
+}
+.o_inputHighlight {
+  position: absolute;
+  height: 60%;
+  width: 100px;
+  top: 25%;
+  left: 0;
+  pointer-events: none;
+  opacity: 0.5;
+}
+#o_divccarmee {
+  z-index: 30000;
+}
+
+/***********************************************************************
+ *                                                                     *
+ *     CSS pour les boites                                             *
+ *                                                                     *
+ **********************************************************************/
+
+/* Boite Compte + */
+html:not(.o_origineGenerale) #boiteComptePlus .mini_icone_ponte,
+html:not(.o_origineGenerale) #boiteComptePlus .mini_icone_construction,
+html:not(.o_origineGenerale) #boiteComptePlus .mini_icone_recherche,
+html:not(.o_origineGenerale) #boiteComptePlus .mini_icone_attaque,
+html:not(.o_origineGenerale) #boiteComptePlus .mini_icone_convoi,
+html:not(.o_origineGenerale) #boiteComptePlus .mini_icone_chasse {
+  position: relative;
+  z-index: 100;
+}
+.o_labelBoite {
+  position: absolute;
+  left: 40px;
+  top: 3px;
+  white-space: nowrap;
+}
+.o_labelTempsBoite {
+  position: absolute;
+  right: 10px;
+  top: 3px;
+}
+#o_progressUnite,
+#o_progressConstruction,
+#o_progressRecherche,
+#o_progressAttaque,
+#o_progressConvoi,
+#o_progressChasse {
+  width: 94%;
+  position: absolute;
+  top: 18px;
+  height: 4px;
+  border: 1px solid #454738;
+  background: #676b51;
+}
+#boiteComptePlus .ui-progressbar-value {
+  background: #2ebf23 !important;
+  opacity: 0.5;
+}
+html:not(.o_origineGenerale) #recherche {
+  width: 95%;
+  text-align: center;
+  height: 24px;
+  font-size: 1em;
+}
+#o_titleConvoi img {
+  vertical-align: middle;
+}
+
+/* Bouton groupé (Surveiller + Voir sur AntLeaks) sur la page d'une alliance.
+ * Le `.o_group_bouton` natif est juste `inline-block` sans padding sur les
+ * spans (cf. `.o_group_bouton_chat span` qui ajoute `padding: 4px 10px` pour
+ * les boutons chat). On reproduit ce padding et on force le layout en table
+ * pour que les deux cellules aient la même hauteur (séparateur full-height,
+ * hover qui couvre tout). Scopé à `#o_bouton_alliance` pour ne pas affecter
+ * les autres usages de `.o_group_bouton`. */
+#o_bouton_alliance {
+  display: inline-table;
+}
+#o_bouton_alliance > .option_gestion {
+  display: table-cell;
+  vertical-align: middle;
+  padding: 4px 10px;
+}
+#o_bouton_alliance img {
+  vertical-align: middle;
+}
+
+/* Tableau récap des évolutions en cours (Utils.tableauEvolution), affiché en
+ * haut de construction.php et laboratoire.php. Espace en bas pour ne pas
+ * coller au tableau natif des items qui suit. Caption visiblement marquée
+ * comme titre du tableau. */
+#o_evolutionEnCours {
+  margin-bottom: 20px;
+}
+#o_evolutionEnCours caption {
+  margin-bottom: 6px;
+  font-size: 1em;
+}
+/* Groupe warning + Je confirme + Retour repositionné sous le tableau récap
+ * sur la page de confirmation d'annulation (cf. Utils.tableauEvolution). */
+.o_annulationGroup {
+  margin-bottom: 20px;
+}
+
+/* Boite Radar */
+/* `:not([colspan])` exclut les rows séparateur et le tfoot toolbar (qui
+ * utilisent un seul td en colspan=3) — sinon `width: 22px` clipperait
+ * leur contenu sur la 1re colonne et `max-width: 80px` tronquerait le
+ * texte des séparateurs. */
+#o_radar td:nth-child(1):not([colspan]) {
+  width: 22px;
+}
+#o_radar td:nth-child(2):not([colspan]) {
+  max-width: 80px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+/* Sous Chrome, l'algo `table-layout: auto` ne réduit pas la col nom sous son
+ * `max-width: 80px` quand la col terrain demande plus — du coup les chiffres
+ * trillion-level (alliance) passent à la ligne. Firefox redistribue mieux et
+ * n'a pas le souci. Pour aligner Chrome sur le comportement Firefox sans
+ * toucher Firefox, on bascule en `table-layout: fixed` uniquement sous Chrome
+ * (classe `o_chrome` posée par content.js sur <html>), et on fige les widths
+ * via `<colgroup>` injecté dans Radar.js.
+ *
+ * Budget pour 220px de boîte (table à 212px avec 4px de marge de chaque
+ * côté pour que le hover bg `.lien:hover` ne dépasse pas la zone visible) :
+ *   22 (icône) + 64 (nom) + 126 (terrain) = 212px.
+ *
+ * Le `padding-right: 8px` sur la col terrain réserve du slack visuel pour
+ * éviter que le chiffre touche le bord droit de la boîte (sinon avec
+ * `width: 100%` strict et un right-align, le chiffre se colle sur la
+ * bordure — comportement absent sous Firefox où la table est content-sized
+ * et donc plus étroite que la boîte). Content area utile = 132 - 8 = 124px,
+ * largement suffisant pour un trillion-level (~119px) avec ~5px de marge.
+ *
+ * Régression mineure Chrome-only : les pseudos > 6 chars tronquent à 60px
+ * (avant 80px en auto-layout). Cohérent avec le comportement Firefox sur
+ * SHAN row (qu'on a mesuré naturellement à 65.8px). En edit-mode on
+ * revient à auto-layout pour laisser le `≡` élargir la col 1. */
+.o_chrome #o_radar {
+  table-layout: fixed;
+  width: calc(100% - 8px);
+  margin-left: 4px;
+  margin-right: 4px;
+}
+.o_chrome #o_radar > colgroup > col:nth-child(1) {
+  width: 22px;
+}
+.o_chrome #o_radar > colgroup > col:nth-child(2) {
+  width: 64px;
+}
+.o_chrome #o_radar td:nth-child(3):not([colspan]) {
+  padding: 0 4px;
+}
+.o_chrome .o_radarEditMode #o_radar {
+  table-layout: auto;
+  width: auto;
+}
+.o_chrome .o_radarEditMode #o_radar td:nth-child(3):not([colspan]) {
+  padding: 0;
+}
+.o_actualiser {
+  -webkit-filter: contrast(0%);
+  filter: contrast(0%);
+  transition: filter 0.4s linear;
+  outline: 0;
+}
+.o_actualiser:hover {
+  -webkit-filter: contrast(100%);
+  filter: contrast(100%);
+}
+.o_actualiser > img {
+  outline: 0;
+  vertical-align: middle;
+}
+.o_radarPlaceholder {
+  background-color: #676b51;
+}
+
+/* Séparateur de section : effet `── text ──`. Wrapper interne `.o_radarSepInner`
+ * en flex (pas le `<td>` directement — `display: flex` sur un td casse le
+ * rendu table et la cellule shrink à la largeur de son contenu au lieu de
+ * remplir le colspan). Le wrapper est block-level donc prend 100% du td. */
+/* `padding-left/right: 2px` pour aligner le `≡` du séparateur avec le `≡`
+ * des rows joueur/alliance (qui héritent du padding td natif ~1-2px).
+ * Top/bottom restent à 4px pour aérer les lignes ::before/::after. */
+.o_radarSep td {
+  padding: 4px 2px;
+}
+.o_radarSepInner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.o_radarSepInner::before,
+.o_radarSepInner::after {
+  content: "";
+  flex: 1 1 0;
+  height: 1px;
+  background-color: currentColor;
+  opacity: 0.5;
+}
+.o_radarSepInner::before {
+  order: 0;
+}
+.o_radarSepInner::after {
+  order: 2;
+}
+.o_radarSepText {
+  flex: 0 0 auto;
+  order: 1;
+  font-style: italic;
+  font-size: var(--fzzz-petit);
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.o_radarSepText[contenteditable="true"] {
+  outline: 1px dashed currentColor;
+  padding: 0 4px;
+  font-style: normal;
+  cursor: text;
+}
+.o_radarSep .o_radarDelete {
+  order: 3;
+  font-style: normal;
+}
+
+/* Drag handle `≡` injecté à gauche de chaque ligne en mode édition (cf.
+ * BoiteRadar._appliquerEdition). Sert de cue visuelle "cette ligne est
+ * draggable" — le sortable lui-même n'est actif qu'en mode édition. */
+.o_radarDragHandle {
+  cursor: move;
+  user-select: none;
+  opacity: 0.5;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.o_radarSepInner .o_radarDragHandle {
+  order: -1;
+  margin-right: 0;
+}
+/* Wrapper interne `.o_radarFirstCell` autour du contenu de la 1re td des
+ * rows joueur/alliance (cf. BoiteRadar.actualiser). Permet d'aligner le `≡`
+ * du mode édition avec le bouton refresh via un flex propre, sans risquer
+ * que les règles natives Fourmizzz sur les `<a>` du panneau Compte+ cassent
+ * la mise en page. Présent en permanence, qu'on soit en mode édition ou pas. */
+.o_radarFirstCell {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.o_radarEditMode #o_radar td:nth-child(1):not([colspan]) {
+  width: auto;
+}
+/* Edit mode mange ~24px de la largeur disponible (handle + ×) — sans
+ * `nowrap` sur la cellule terrain, un grand nombre passe à la ligne. */
+.o_radarEditMode #o_radar td:nth-child(3):not([colspan]) {
+  white-space: nowrap;
+}
+.o_radarEditMode #o_radar td:nth-child(2):not([colspan]) {
+  max-width: 60px;
+}
+/* Wrapper du nombre de terrain — toujours présent en DOM, mais l'ellipsis
+ * ne s'active qu'en mode édition (où l'espace est plus contraint à cause
+ * du `×`). Hors edit mode le span est juste inline-block transparent. */
+.o_radarTerrainNum {
+  display: inline-block;
+  vertical-align: middle;
+  max-width: 100%;
+}
+.o_radarEditMode .o_radarTerrainNum {
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Toolbar (tfoot) avec + et ⚙. Border dashed cohérent avec les séparateurs,
+ * mais déplacée dans un ::before positionné absolument pour laisser un peu
+ * d'espace au-dessus (sinon le trait colle au dernier joueur/alliance). */
+#o_radarToolbar td {
+  text-align: right;
+  padding: 10px 6px 3px;
+  position: relative;
+}
+#o_radarToolbarInner {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+#o_radarToolbar td::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  border-top: 1px dashed currentColor;
+  opacity: 0.4;
+}
+#o_radarToolbar span {
+  display: inline-block;
+  margin-left: 8px;
+  cursor: pointer;
+  font-size: 1.1em;
+  line-height: 1;
+  user-select: none;
+  opacity: 0.5;
+  transition: opacity 0.15s ease-in-out;
+}
+#o_radarToolbar span:hover {
+  opacity: 1;
+}
+.o_radarEditMode #o_radarToggleEdit {
+  font-weight: bold;
+  opacity: 1;
+}
+/* Le `✎` Unicode pointe en bas-droite ; on le flip horizontalement pour
+ * qu'il pointe en bas-gauche (plus naturel pour "édition" à mon goût). */
+#o_radarToggleEdit {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+/* Bouton "Tout actualiser" : poussé à gauche par `margin-right: auto` dans le
+ * wrapper flex `#o_radarToolbarInner`, pour séparer visuellement le geste batch
+ * (à gauche) des outils d'édition de la liste (+ et ✎ à droite). Icône plus
+ * petite que les actualiser per-ligne pour s'aligner avec + / ✎. */
+#o_radarRefreshAll {
+  margin-right: auto;
+  line-height: 0;
+}
+/* En mode édition les boutons "actualiser" (global + per-ligne) n'ont pas de
+ * sens — on réorganise, on n'actualise pas. On les cache pour réduire le bruit
+ * visuel. La règle couvre #o_radarRefreshAll (qui a aussi cette classe) et les
+ * icônes per-ligne injectées par Joueur/Alliance.getLigneRadar. */
+.o_radarEditMode .o_actualiser {
+  display: none;
+}
+
+/* × de suppression injecté sur chaque row en mode édition */
+.o_radarDelete {
+  margin-left: 6px;
+  font-size: 1.1em;
+  line-height: 1;
+  user-select: none;
+}
+.o_radarDelete:hover {
+  text-shadow: 0 0 2px currentColor;
+}
+
+/* toolbar avec les outils */
+/* Fzzz : encadré « Extension OUAF » (style de l'encadré Compte+ du jeu) */
+#o_boiteExtension {
+  margin-top: 8px;
+}
+.o_desactiverExtension {
+  display: block;
+  font-size: 11px;
+  text-align: center;
+  padding: 2px 0;
+  cursor: pointer;
+}
+.o_autreExtension {
+  color: #c00;
+  font-weight: bold;
+  font-size: 11px;
+  text-align: center;
+  padding: 2px 0;
+}
+.o_majDisponible {
+  font-weight: bold;
+  font-size: 11px;
+  text-align: center;
+  padding: 2px 0;
+}
+.o_versionExtension {
+  font-size: 0.7em;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+/* numéro de version : vert à jour, rouge quand une version plus récente est publiée */
+.o_versionExtension.o_versionAJour {
+  color: #7ddc6f;
+  opacity: 1;
+}
+.o_versionExtension.o_versionAncienne {
+  color: #ff8a80;
+  opacity: 1;
+}
+/* le jeu met en normal les liens de ses encadrés ; rouge du numéro de version périmé */
+.boite_compte_plus .o_majDisponible a,
+.boite_compte_plus .o_majDisponible a:visited {
+  color: #ff8a80;
+  font-weight: bold;
+}
+/* Fzzz : boîte « Journal » sous « Extension OUAF » */
+/* fond sombre de l'encadré : teintes claires */
+.o_journalCompte {
+  font-size: 0.7em;
+  font-weight: bold;
+  color: #ff8a80;
+  white-space: nowrap;
+}
+.o_journalListe {
+  list-style: none;
+  margin: 2px 0;
+  padding: 0;
+  font-size: 11px;
+  line-height: 14px;
+  text-align: left;
+}
+.o_journalListe li {
+  padding: 1px 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#o_boiteJournal.o_journalOuvert .o_journalListe {
+  overflow-y: auto;
+}
+#o_boiteJournal.o_journalOuvert .o_journalListe li {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-bottom: 1px dotted currentColor;
+}
+.o_journalDetail {
+  font-size: 10px;
+  opacity: 0.8;
+  white-space: pre-wrap;
+}
+.o_journalVide {
+  text-align: center;
+  opacity: 0.75;
+}
+.o_journal_erreur {
+  color: #ff8a80;
+  font-weight: bold;
+}
+.o_journal_alerte {
+  color: #ffcc80;
+}
+.o_journalBoutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding: 2px 0 4px;
+}
+.o_journalBoutons .o_button {
+  font-size: 11px;
+  padding: 2px 6px;
+}
+.o_journalCopie {
+  display: block;
+  width: 100%;
+  height: 8em;
+  box-sizing: border-box;
+  font-size: 10px;
+}
+.o_journalEtat {
+  margin: 0;
+  font-size: 10px;
+  text-align: center;
+}
+.o_journalEtat:empty {
+  display: none;
+}
+/* icônes en ligne, remontées pour loger leur nom dessous */
+#o_toolbarOutiiil {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 2px;
+  padding: 2px 0 3px;
+}
+.o_toolbarOutil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 51px;
+  cursor: pointer;
+}
+.o_toolbarLegende {
+  font-size: 10px;
+  line-height: 12px;
+  margin-top: 1px;
+  white-space: nowrap;
+  letter-spacing: -0.2px;
+}
+/* encadrés du jeu introuvables : en bas de l'écran */
+#o_boiteExtension.o_toolbarFlottante {
+  position: fixed;
+  left: 8px;
+  bottom: 8px;
+  margin: 0;
+  padding: 4px 8px;
+  z-index: 30000;
+}
+#o_toolbarOutiiil .o_toolbarItem {
+  display: inline-block;
+  background-color: rgba(82, 85, 57, 0.6);
+  border: 1px solid #525543;
+  width: 45px;
+  height: 45px;
+  cursor: pointer;
+  box-shadow: inset 0px 0px 5px 0px #656565;
+  border-radius: 4px;
+  transition: box-shadow 0.5s ease-in-out;
+}
+#o_toolbarOutiiil .o_toolbarOutil:hover .o_toolbarItem {
+  box-shadow: inset 0px 0px 4px 2px #9c9c9c;
+}
+#o_toolbarOutiiil .o_toolbarItem span {
+  background-size: 304px 432px;
+  display: block;
+  width: 31px;
+  height: 34px;
+  margin: 5px 7px;
+}
+#o_toolbarOutiiil .o_toolbarItem #o_itemChasse {
+  background-position: -97px -42px;
+}
+#o_toolbarOutiiil .o_toolbarItem #o_itemCombat {
+  background-position: 0 -160px;
+}
+#o_toolbarOutiiil .o_toolbarItem #o_itemParametre {
+  background-position: -32px -278px;
+}
+
+/* Titre des boites */
+.o_titre {
+  display: block;
+  font-size: 1.5em;
+  margin-bottom: 10px;
+  touch-action: none;
+  user-select: none;
+}
+.o_titre:hover {
+  cursor: all-scroll;
+}
+
+/* Contenues des boites */
+.o_content {
+  position: fixed;
+  border-radius: 5px;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box;
+  box-shadow: 0px 0px 10px 3px #000;
+  min-width: 40%;
+  border: 3px solid;
+  text-align: center;
+  z-index: 25000;
+  /* marges latérales : place des bords qui servent de poignée */
+  padding: 8px 10px;
+  display: none;
+  font-size: 0.9em;
+}
+/* contenu des boîtes : défile à l'intérieur quand il dépasse la fenêtre */
+.o_corps {
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+/* bords et coins des boîtes : poignées pour les redimensionner, comme une
+ * fenêtre (le titre les déplace) */
+.o_bord {
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+}
+.o_bordHaut,
+.o_bordBas {
+  left: 12px;
+  right: 12px;
+  height: 10px;
+  cursor: ns-resize;
+}
+.o_bordHaut {
+  top: -3px;
+}
+.o_bordBas {
+  bottom: -3px;
+}
+.o_bordGauche,
+.o_bordDroite {
+  top: 12px;
+  bottom: 12px;
+  width: 10px;
+  cursor: ew-resize;
+}
+.o_bordGauche {
+  left: -3px;
+}
+.o_bordDroite {
+  right: -3px;
+}
+.o_bordHautGauche,
+.o_bordHautDroite,
+.o_bordBasGauche,
+.o_bordBasDroite {
+  width: 16px;
+  height: 16px;
+  z-index: 3;
+}
+.o_bordHautGauche {
+  top: -3px;
+  left: -3px;
+  cursor: nwse-resize;
+}
+.o_bordBasDroite {
+  bottom: -3px;
+  right: -3px;
+  cursor: nwse-resize;
+}
+.o_bordHautDroite {
+  top: -3px;
+  right: -3px;
+  cursor: nesw-resize;
+}
+.o_bordBasGauche {
+  bottom: -3px;
+  left: -3px;
+  cursor: nesw-resize;
+}
+/* coin bas droit : poignée visible, comme sur une fenêtre */
+.o_bordBasDroite::after {
+  content: "";
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(
+    135deg,
+    transparent 45%,
+    rgba(0, 0, 0, 0.35) 45% 55%,
+    transparent 55% 70%,
+    rgba(0, 0, 0, 0.35) 70% 80%,
+    transparent 80%
+  );
+  pointer-events: none;
+}
+/* taille choisie par le joueur : plus de largeur imposée */
+.o_content.o_boiteRedimensionnee {
+  min-width: 0;
+  max-width: none;
+}
+.o_content table {
+  border-collapse: collapse;
+  font-size: 0.85em;
+}
+
+/* Bouton de fermeture des boites */
+.o_close {
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  cursor: pointer;
+  /* au-dessus des onglets (position: relative, plus loin dans la boîte) */
+  z-index: 2;
+}
+/* doigt : zone de toucher agrandie à 44 px, sans changer le dessin */
+@media (pointer: coarse) {
+  .o_close::before {
+    content: "";
+    position: absolute;
+    inset: -12px;
+  }
+}
+.o_close b {
+  display: block;
+  border: solid 10px rgba(255, 255, 255, 0);
+  position: absolute;
+}
+.o_close b:nth-child(1) {
+  top: -2px;
+}
+.o_close b:nth-child(2) {
+  left: -2px;
+}
+.o_close b:nth-child(3) {
+  bottom: -2px;
+}
+.o_close b:nth-child(4) {
+  right: -2px;
+}
+
+/* Chasse - Combat */
+#o_boiteChasse,
+#o_boiteCombat {
+  min-width: 50%;
+}
+#o_rcChasse,
+#o_rcCombat {
+  height: 160px;
+  resize: none;
+}
+#o_resultatChasse tr,
+#o_resultatCombat tr {
+  height: 20px;
+}
+#o_simulateur {
+  width: 100%;
+}
+#o_simulateur .entete {
+  border-bottom: 1px solid;
+}
+#o_simulateur .entete td {
+  padding-bottom: 6px;
+}
+#o_simulateur .entete + tr td {
+  padding-top: 10px;
+}
+#o_simulateurNiveau tr {
+  height: 20px;
+}
+#o_simulateurArmee tr:nth-last-child(n + 3) td:nth-child(2),
+#o_simulateurNiveau td:nth-child(2) {
+  padding-right: 8px;
+  padding-left: 8px;
+}
+#o_switchAvantApres {
+  padding-bottom: 8px;
+  cursor: pointer;
+  font-size: 0.9em;
+  font-style: italic;
+}
+#o_switchAvantApres:hover {
+  text-decoration: underline;
+}
+#o_positionJoueur {
+  width: 50px;
+  margin: auto;
+}
+#o_calculatriceCombat {
+  width: 100%;
+}
+#o_calculatriceCombat tr {
+  height: 22px;
+}
+#o_calcSondeRecap td,
+#o_calcSondeRecap th,
+#o_calcAttaque td,
+#o_calcAttaque th {
+  padding: 2px 6px;
+}
+#o_calcSondeRecap td:nth-child(3) {
+  padding-left: 28px;
+}
+#o_calcAttaque tr {
+  height: 22px;
+}
+hr.o_calcSepar {
+  border: 0;
+  border-top: 1px dashed currentColor;
+  opacity: 0.35;
+  margin: 18px 0;
+}
+
+/* Une boite est en position fixe sans largeur max : elle s'ajuste à son
+ * contenu, et un paragraphe long l'élargirait jusqu'à l'écran avant de passer
+ * à la ligne. Les paragraphes de texte (titres de section, notes) sont donc
+ * bornés à une largeur lisible et wrappent. */
+.o_content p.left {
+  max-width: 60ch;
+}
+
+/* Parametre */
+/* hauteur des onglets : BoiteParametre.ajusterTaille (la croix reste à l'écran) */
+#o_boiteParametre {
+  min-width: 40%;
+  max-width: min(760px, calc(100vw - 16px));
+}
+#o_tabsParametre .ui-tabs-panel {
+  box-sizing: border-box;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+#o_tabsParametre .ui-tabs-nav li a {
+  padding: 0.3em 0.6em;
+}
+/* une ligne par réglage, sur toute la largeur de la boîte */
+#o_boiteParametre p.left {
+  max-width: none;
+}
+#o_tabsParametre form {
+  text-align: left;
+}
+.o_titreParam {
+  font-weight: bold;
+  margin: 12px 0 4px;
+  text-align: left;
+}
+form > .o_titreParam:first-child {
+  margin-top: 0;
+}
+.o_aideParam {
+  font-weight: normal;
+  font-style: italic;
+  font-size: var(--fzzz-reduit);
+}
+.o_titreParam .o_button {
+  margin: 0 0 0 8px;
+  font-weight: normal;
+}
+.o_ligneParam {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 3px 0;
+}
+.o_ligneParam .o_number {
+  width: auto;
+}
+.o_ligneParam .o_number > input {
+  width: 6em;
+}
+.o_ligneParam select {
+  max-width: 100%;
+}
+/* rang écrit par un compteur : un li en flex n'a plus de puce numérotée */
+.o_ordreListe {
+  margin: 0 0 4px;
+  padding-left: 0.6em;
+  list-style: none;
+  counter-reset: o_ordre;
+}
+.o_ordreListe li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 22em;
+  padding: 1px 0;
+  counter-increment: o_ordre;
+}
+.o_ordreListe li::before {
+  content: counter(o_ordre) ".";
+  min-width: 1.4em;
+}
+.o_ordreListe .o_ordreNom {
+  flex: 1 1 auto;
+}
+/* cibles assez grandes pour un doigt */
+.o_ordreListe button {
+  min-width: 30px;
+  min-height: 26px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.o_ordreListe button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.o_ligneParam .o_inputColor {
+  position: static;
+  width: 28px;
+  height: 20px;
+  padding: 0;
+}
+.o_sliderParam {
+  flex: 1 1 120px;
+  margin: 0 10px;
+}
+.o_grilleParam {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0 16px;
+}
+/* antisondes : nombre maximum et unité côte à côte, terrain puis dôme */
+.o_grilleParam.o_grille2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+form > .o_sectionParam:first-child > .o_titreParam:first-child {
+  margin-top: 0;
+}
+/* recherche d'un réglage, au-dessus des onglets */
+.o_rechercheParam {
+  margin: 0 0 6px;
+  text-align: left;
+}
+#o_rechercheParam {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 360px;
+}
+#o_rechercheResultats {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  max-height: 35vh;
+  overflow-y: auto;
+}
+#o_rechercheResultats li {
+  margin: 2px 0;
+}
+@keyframes o_reglageTrouve {
+  from {
+    background-color: rgba(255, 210, 0, 0.55);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+.o_reglageTrouve {
+  animation: o_reglageTrouve 2.5s ease-out;
+}
+/* rôle concerné par un réglage ; en couleur pour le rôle choisi */
+.o_etiquetteRole {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font-size: var(--fzzz-petit);
+  font-weight: normal;
+  font-style: normal;
+  opacity: 0.55;
+}
+.o_etiquetteRole.o_etiquetteMienne {
+  color: var(--fzzz-succes);
+  opacity: 1;
+}
+.o_aidePlus > summary {
+  width: fit-content;
+  cursor: pointer;
+  text-decoration: underline;
+}
+/* « Méthode de calcul » (Préférences → Ressources) : listes lisibles sur un téléphone */
+.o_methode {
+  margin: 2px 0 6px;
+  padding-left: 18px;
+}
+.o_methode li {
+  margin: 2px 0;
+}
+/* page décochée dans l'onglet « Pages » : réglages de l'onglet sans effet */
+.o_pageDesactivee {
+  margin: 0 0 8px;
+  padding: 4px 8px;
+  border-left: 3px solid var(--fzzz-alerte);
+  text-align: left;
+  font-size: var(--fzzz-reduit);
+}
+
+/* Commande - Rang */
+.o_rangForm,
+.o_commandeForm {
+  margin-top: 40px;
+}
+.o_commandeForm .group,
+.o_rangForm .group {
+  margin: 30px auto 0;
+}
+#o_boiteGuerre,
+.o_content[id^="o_boiteRang"],
+.o_content[id^="o_boiteCommande"] {
+  min-width: 500px;
+}
+
+/* Rapport */
+.o_content[id^="o_boiteRapport"] {
+  max-width: 45%;
+  padding-right: 10px;
+  padding-left: 10px;
+}
+.o_contentRapport {
+  max-height: 20%;
+  overflow-y: auto;
+}
+
+/* Mobile : sur écran étroit on étire les boîtes flottantes pleine largeur
+ * (avec une marge de 10px de chaque côté) pour tirer parti de l'espace.
+ * `left/right: 10px !important` neutralise le `left` aléatoire posé inline
+ * par Boite.afficher() — la boîte reste centrée horizontalement, seul le
+ * drag vertical reste possible (acceptable vu qu'elle prend ~toute la largeur). */
+@media (max-width: 768px) {
+  .o_content {
+    min-width: 0;
+    max-width: none;
+    left: 10px !important;
+    right: 10px !important;
+  }
+  /* toute la largeur : seule la hauteur se règle (bords haut et bas) */
+  .o_content.o_boiteRedimensionnee {
+    width: auto !important;
+  }
+  .o_bordGauche,
+  .o_bordDroite,
+  .o_bordHautGauche,
+  .o_bordHautDroite,
+  .o_bordBasGauche,
+  .o_bordBasDroite {
+    display: none;
+  }
+  #o_boiteGuerre,
+  .o_content[id^="o_boiteRang"],
+  .o_content[id^="o_boiteCommande"] {
+    min-width: 0;
+  }
+  .o_content[id^="o_boiteRapport"] {
+    max-width: none;
+  }
+  /* Multi-flood : la matrice 5×5 du form (attaquant + label + 3 cibles) et
+   * les tables de résultat (4 colonnes par cible) sont trop larges pour un
+   * écran mobile. On laisse la table garder sa largeur naturelle (`max-content`)
+   * et on rend le wrapper scrollable horizontalement. `min-width: 100%` évite
+   * que la table soit plus étroite que le wrapper si le contenu est court. */
+  #o_mfFormWrap,
+  #o_mfResultats {
+    overflow-x: auto;
+  }
+  #o_mfForm,
+  #o_mfResultats > .o_mfResultatCible {
+    width: max-content;
+    min-width: 100%;
+  }
+}
+
+/***********************************************************************
+ *                                                                     *
+ *     CSS pour les elements dans les pages de fourmizzz               *
+ *                                                                     *
+ **********************************************************************/
+
+/* Page reine */
+html:not(.o_originePage) input[id^="input_cout_nombre"],
+html:not(.o_originePage) input[id^="input_cout_temps"],
+html:not(.o_originePage) input[id^="input_cout_nourriture"] {
+  border-width: 2px;
+}
+
+/* Page contruction Labo */
+html:not(.o_originePage):not(.o_sans_laboBordures) .ligneAmelioration {
+  border: none !important;
+}
+
+/* Page arméee */
+#o_replaceArmee {
+  margin-bottom: 5px;
+}
+
+/* Lanceur de Chasse, page : Ressource.php */
+#o_prepaChasse {
+  width: 728px;
+  padding: 25px;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box;
+}
+#o_chasseTDCRepAuto,
+#o_chasseNbrAuto {
+  vertical-align: bottom;
+  margin-right: 3px;
+}
+.o_lanceurChasse tr {
+  height: 25px;
+}
+#o_recapChasse {
+  width: 60%;
+  margin: 15px auto 0;
+}
+#o_recapChasse tr,
+#o_simulationChasse tr {
+  height: 20px;
+}
+#o_simuChasse {
+  max-width: auto;
+  overflow-x: auto;
+}
+#o_simulationChasse td {
+  padding: 0 5px;
+}
+
+/* Nombre d'unités possédées à côté de leur nom, page : Reine.php */
+h2:has(+ .o_nbUnite) {
+  display: inline-block;
+}
+.o_nbUnite {
+  margin-left: 8px;
+  font-size: 0.85em;
+  font-weight: normal;
+  opacity: 0.8;
+  cursor: help;
+}
+
+/* Filtres de la carte de l'alliance, page : alliance.php?Membres */
+#o_carteFiltres label {
+  display: inline-block;
+  margin: 0 12px 4px 0;
+  white-space: nowrap;
+}
+#o_carteFiltres p {
+  margin-bottom: 4px;
+}
+
+/* Joueurs et alliances ajoutés à la carte de l'alliance (liste du joueur) */
+#o_carteAutres .o_carteAutreAjout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+#o_carteAutreNom {
+  width: 10em;
+  max-width: 100%;
+}
+/* lignes de la carte : nom, couleur, forme, taille et bouton, chacun dans sa colonne d'une ligne à l'autre */
+#o_carteAutres {
+  container-type: inline-size;
+}
+#o_carteAutresListe {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(8em, max-content) repeat(4, max-content);
+  align-items: center;
+  gap: 4px 6px;
+}
+#o_carteAutresListe > li[data-k] {
+  display: contents;
+}
+#o_carteAutresListe > li:not([data-k]) {
+  grid-column: 1 / -1;
+}
+#o_carteAutresListe .o_carteStyle {
+  max-width: 9em;
+}
+.o_carteAction {
+  justify-self: start;
+}
+/* téléphone : le nom sur sa ligne, ses réglages dessous, toujours en colonnes */
+@container (max-width: 560px) {
+  #o_carteAutresListe {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    row-gap: 2px;
+  }
+  #o_carteAutresListe .o_carteLigneNom {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+  }
+  #o_carteAutresListe .o_carteStyle {
+    width: 100%;
+    max-width: none;
+  }
+}
+.o_carteSymbole {
+  display: inline-block;
+  min-width: 1.1em;
+  margin-right: 6px;
+  text-align: center;
+}
+.o_carteAutreRetirer {
+  padding: 0 6px;
+}
+.o_carteMasquer {
+  padding: 2px 10px;
+  font-size: 0.9em;
+}
+/* alliance ou fourmilière masquée sur la carte : sa ligne pâlie, le bouton net */
+.o_carteLigneMasquee .o_carteLigneNom > .o_carteSymbole,
+.o_carteLigneMasquee .o_carteLigneNom > b {
+  opacity: 0.45;
+}
+/* départ et Vitesse d'attaque des temps de trajet : passent à la ligne sur un téléphone */
+.o_carteTrajetsChoix {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 16px;
+}
+#o_trajetsDepart {
+  max-width: 14em;
+}
+#o_trajetsVa {
+  width: 4em;
+}
+#o_carteAutreApercu {
+  margin: 0 0 0 4px;
+}
+#o_carteLegende .o_carteSymbole {
+  margin-left: 10px;
+  margin-right: 2px;
+}
+/* suggestions sous le champ pseudo ou tag de la Carte */
+.o_carteSuggestions {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  max-width: 24em;
+  border: 1px solid #bd8d46;
+  background: #fff;
+}
+.o_carteSuggestions li {
+  padding: 6px 8px;
+}
+.o_carteSuggestions li[data-valeur] {
+  cursor: pointer;
+}
+.o_carteSuggestions li[data-valeur]:hover {
+  background: #f3ead2;
+}
+
+/* Valeur saisissable d'un curseur (part de ratio, paramètre slider) */
+.o_sliderValeur {
+  width: 38px;
+  text-align: right;
+  font-weight: bold;
+}
+
+/* Récapitulatif des attaques lancées, pages : Armee.php, ennemie.php?Attaquer=... */
+.o_attaquesLancees td,
+.o_attaquesLancees th {
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+/* une attaque par ligne (Copier, Partager / Partagé, Annuler côte à côte) ;
+   la police rétrécit si le tableau dépasse (AttaqueLancee.ajusterTaille) */
+.o_attaquesLancees td.o_attaqueActions {
+  text-align: left;
+}
+/* minute du jeu seule : horloge du navigateur décalée */
+.o_attaquesLancees td.o_arriveeIncertaine {
+  font-style: italic;
+}
+/* seuls les titres passent à la ligne */
+.o_attaquesLancees th {
+  white-space: normal;
+}
+.o_attaquesLancees td.o_attaqueActions > * {
+  vertical-align: middle;
+}
+.o_attaquesLancees td.o_attaqueActions .o_button {
+  margin: 0 3px 0 0;
+}
+.o_attaquePartage {
+  display: inline-block;
+  margin-right: 3px;
+  font-size: var(--fzzz-petit);
+  font-weight: bold;
+  color: var(--fzzz-succes);
+  cursor: help;
+}
+/* Fzzz : « Mes attaques en cours », en haut de la page, le moins haut possible */
+.o_blocAttaques {
+  margin: 0 0 4px !important;
+  padding: 2px 6px !important;
+}
+.o_blocAttaques .o_attaquesTitre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin: 0 0 2px 0;
+  font-size: var(--fzzz-titre);
+  line-height: 1.2;
+}
+.o_blocAttaques .o_attaquesEnTete {
+  margin: 0 0 0 auto;
+  font-weight: normal;
+}
+/* avancement du chargement, dans le titre : visible bloc replié, sans ligne de plus */
+.o_blocAttaques .o_attaquesChargement {
+  font-size: var(--fzzz-petit);
+  font-style: italic;
+  font-weight: normal;
+}
+/* sans attaque, le temps du chargement : le titre seul */
+#o_attaquesLancees.o_attaquesVide .o_spoilerCorps {
+  display: none !important;
+}
+.o_blocAttaques .o_attaquesLancees {
+  margin: 0 auto;
+  line-height: 1.15;
+}
+.o_blocAttaques .o_attaquesLancees td,
+.o_blocAttaques .o_attaquesLancees th {
+  padding: 0 4px;
+}
+.o_blocAttaques .o_attaquesLancees th {
+  white-space: nowrap;
+}
+#o_attaquesLancees .o_button,
+#o_attaquesLancees .o_attaqueAnnuler a,
+#o_attaquesLancees .o_chasseAnnuler a {
+  padding: 0 5px;
+  line-height: 1.35;
+}
+.o_attaquesLancees td.o_troupesCourtes,
+.o_attaquesLancees td.o_lieuAttaque[title] {
+  cursor: help;
+}
+.o_attaquesLancees td.o_lieuAttaque {
+  white-space: nowrap;
+}
+.o_attaquesNote td {
+  font-size: var(--fzzz-petit);
+  padding-top: 2px;
+}
+.o_attaquesBoutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.o_attaquesBoutons .o_button {
+  margin: 0;
+  padding: 2px 8px;
+  font-size: var(--fzzz-petit);
+}
+
+/* Lanceur de flood, page : ennemie.php?Attaquer=... */
+#o_simulationFlood tr {
+  height: 22px;
+}
+/* sous le bouton du jeu, même largeur que lui (200 px en ligne dans le jeu) :
+   colonne du milieu sous lui, boutons de sonde à droite. Colonnes de côté
+   toujours égales, écart réduit si le cadre a moins de 680 px (page de 980 px,
+   mode « site pour ordinateur » des téléphones) : le milieu reste sous lui */
+#o_btnLancer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px minmax(0, 1fr);
+  column-gap: clamp(8px, calc((100% - 600px) / 2), 40px);
+  row-gap: 4px;
+  margin-top: 6px;
+}
+#o_btnLancer .o_button {
+  width: 200px;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+}
+#o_lancerPartager,
+#o_synchro {
+  grid-column: 2;
+}
+#o_sonder,
+#o_synchroSonde {
+  grid-column: 3;
+  justify-self: start;
+}
+#o_sonder {
+  grid-row: 1;
+}
+#o_synchroSonde {
+  grid-row: 2;
+}
+@media (max-width: 760px) {
+  /* deux colonnes dans la largeur du cadre ; écart avec le bouton du jeu
+     agrandi : « Sonder » envoie au premier clic */
+  #o_btnLancer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 348px;
+    margin: 12px auto 0;
+    column-gap: 8px;
+  }
+  #o_btnLancer .o_button {
+    width: 100%;
+  }
+  #o_lancerPartager,
+  #o_synchro {
+    grid-column: 1;
+  }
+  #o_sonder,
+  #o_synchroSonde {
+    grid-column: 2;
+  }
+}
+/* liste du lieu visé : un choix sans couleur reste lisible sous le texte blanc de la liste */
+select.o_lieu1 option,
+select.o_lieu2 option,
+select.o_lieu3 option {
+  color: #000;
+  background-color: #fff;
+}
+/* lieu visé : vert terrain, orange dôme, rouge loge (boutons qui envoient, liste du lieu et ses choix) */
+.o_lieu1,
+.o_lieu2,
+.o_lieu3 {
+  color: #fff !important;
+  background: #2e7d32 !important;
+  border: 1px solid #1b5e20 !important;
+}
+.o_lieu2 {
+  background: #e67e00 !important;
+  border-color: #b35f00 !important;
+}
+.o_lieu3 {
+  background: #c62828 !important;
+  border-color: #8e1b1b !important;
+}
+.o_lieu1:disabled,
+.o_lieu2:disabled,
+.o_lieu3:disabled {
+  opacity: 0.6;
+}
+/* bouton de l'extension : le bord dessiné dedans, pour garder la hauteur des
+   autres boutons (« Lancer + partager » à côté de « Synchroniser ») */
+.o_button.o_lieu1 {
+  --o-lieu-bord: #1b5e20;
+}
+.o_button.o_lieu2 {
+  --o-lieu-bord: #b35f00;
+}
+.o_button.o_lieu3 {
+  --o-lieu-bord: #8e1b1b;
+}
+.o_button:is(.o_lieu1, .o_lieu2, .o_lieu3) {
+  border-width: 0 !important;
+  box-shadow: inset 0 0 0 1px var(--o-lieu-bord);
+}
+.o_button:is(.o_lieu1, .o_lieu2, .o_lieu3):hover {
+  box-shadow:
+    inset 0 0 0 1px var(--o-lieu-bord),
+    inset 0px 0px 10px 0px #aba;
+}
+#o_tableStatArmee td:nth-child(2) {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+html:not(.o_originePage) #tabChoixArmee {
+  width: 100%;
+}
+
+/* Historique joueur ou alliance, page : Membre.php?Pseudo=.. */
+#o_historiqueAlliance tr th,
+#o_historiqueAlliance tr td {
+  padding: 0px 5px;
+  height: 25px;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box;
+}
+#o_chartAlliance,
+#o_chartJoueur {
+  min-height: 40px;
+}
+#o_bouton_alliance {
+  float: left;
+  margin-top: 10px;
+}
+#o_bouton_range {
+  float: right;
+}
+
+/* Page Chat */
+html:not(.o_originePage) #color {
+  padding: 2px;
+  width: 46px;
+  height: 26px;
+}
+/* affichage mobile du jeu : sa ligne d'envoi, qui ne passe pas à la ligne,
+   dépasse déjà l'écran ; le sélecteur de couleur y prend moins de place */
+@media screen and (max-width: 41em) {
+  html:not(.o_originePage) #color {
+    padding: 0;
+    width: 24px;
+    height: 22px;
+  }
+}
+.o_group_bouton_chat {
+  margin-left: 6px;
+  background: linear-gradient(
+    to bottom,
+    rgba(215, 195, 132, 1) 0%,
+    rgba(201, 173, 99, 1) 49%,
+    rgba(215, 195, 132, 1) 50%,
+    rgba(215, 195, 132, 1) 100%
+  );
+}
+.o_group_bouton_chat span {
+  padding: 4px 10px;
+}
+.o_group_bouton_chat span:hover {
+  background: linear-gradient(
+    to bottom,
+    rgba(215, 195, 132, 1) 0%,
+    rgba(215, 195, 132, 1) 50%,
+    rgba(201, 173, 99, 1) 51%,
+    rgba(215, 195, 132, 1) 100%
+  );
+}
+/* chats, Messagerie et forum : boutons « GIF » et « Smileys », leurs listes (ChatGif) */
+#o_gifBouton,
+#o_smileysBouton,
+.o_gifBoutonMessagerie,
+.o_smileysBouton {
+  margin-left: 6px;
+}
+/* forum : sous le message à écrire, les boutons sur une ligne (qui passe à la ligne sur téléphone), leurs panneaux dessous */
+.o_forumGif {
+  margin: 4px 0;
+  text-align: left;
+}
+.o_forumGifBoutons > input + input {
+  margin-left: 6px;
+}
+#o_gifPanneau,
+#o_smileysPanneau,
+.o_gifPanneauForum,
+.o_smileysPanneau {
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: 50vh;
+  margin-top: 6px;
+  text-align: left;
+  padding: 4px 8px 8px;
+  overflow-y: auto;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.35);
+}
+#o_gifPanneau[hidden],
+#o_smileysPanneau[hidden],
+.o_gifPanneauForum[hidden],
+.o_smileysPanneau[hidden] {
+  display: none !important;
+}
+.o_gifTitre {
+  margin: 6px 0 4px;
+  cursor: pointer;
+}
+.o_gifNote {
+  margin: 2px 0 6px;
+}
+.o_gifGrille {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 6px;
+}
+.o_gifCase {
+  position: relative;
+}
+.o_gifChoix {
+  display: block;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+}
+.o_gifChoix img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.o_smileysGrille {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 0 2px;
+}
+.o_smileyChoix {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+}
+.o_smileyChoix img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+.o_gifRetirer {
+  position: absolute;
+  z-index: 1;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Page messagerie */
+.o_tabAnalyse,
+.o_tabTDP {
+  border-collapse: collapse;
+  border-spacing: 10px !important;
+}
+.o_tabTDP tr:nth-child(1) {
+  border-bottom: 1px solid #000;
+}
+.o_tabTDP td {
+  padding: 0 5px;
+}
+#o_msg_bouton1,
+#o_msg_bouton2 {
+  display: inline-block;
+}
+.o_group_bouton_mess {
+  position: relative;
+  float: right;
+  border: 1px solid #bd8d46;
+  margin-top: 10px;
+  border-radius: 2px;
+  padding: 2px 12px;
+}
+
+/* Page alliance : police et marges réduites, le tableau tient dans le cadre du jeu */
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance {
+  font-size: 0.85em;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance thead th,
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance thead td {
+  padding: 6px 14px 6px 4px;
+  font-size: 0.9em;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance tbody td {
+  padding: 3px 4px;
+}
+html:not(.o_desactivee):not(.o_originePage) center > div > #tabMembresAlliance {
+  width: calc(100% - 20px);
+}
+#o_historique > img,
+#o_surveiller > img,
+#o_analyser > img {
+  vertical-align: middle;
+}
+#o_historique,
+#o_surveiller,
+#o_analyser {
+  height: 20px;
+}
+
+/* Page forum */
+.o_forumOption {
+  border: solid;
+  border-width: 1px;
+  padding: 2px 6px 1px;
+  margin: 0px 5px;
+  position: float;
+  float: right;
+}
+.o_prepareUtilitaire {
+  z-index: 5;
+  border: 1px solid;
+  margin-left: 10px;
+  padding: 4px;
+  text-align: right;
+  position: absolute;
+  right: 0px;
+  top: 30px;
+  display: none;
+}
+
+/* Correctif jquerui pour outiiil */
+.ui-tooltip {
+  opacity: 1 !important;
+  max-width: min(400px, calc(100vw - 16px)) !important;
+}
+.ui-tooltip-lightBrown {
+  background-color: #d7c384 !important;
+}
+.ui-tooltip-right::after,
+.ui-tooltip-left::after,
+.ui-tooltip-bottom::after,
+.ui-tooltip-top::after {
+  content: "";
+  position: absolute;
+  border-style: solid;
+  display: block;
+  width: 0;
+}
+.ui-tooltip-right::after {
+  top: calc(50% - 8px);
+  left: -8px;
+  border-color: transparent #676b51;
+  border-width: 8px 8px 8px 0;
+}
+.ui-tooltip-left::after {
+  top: calc(50% - 8px);
+  right: -8px;
+  border-color: transparent #676b51;
+  border-width: 8px 0 8px 8px;
+}
+.ui-tooltip-top::after {
+  bottom: -8px;
+  left: 72px;
+  border-color: #676b51 transparent;
+  border-width: 8px 8px 0;
+}
+.ui-tooltip-bottom::after {
+  top: -8px;
+  left: 72px;
+  border-color: #676b51 transparent;
+  border-width: 0 8px 8px;
+}
+.ui-tooltip-brown::after {
+  border-color: transparent #d7c384;
+}
+.ui-spinner-input {
+  height: 20px;
+  margin-top: 0;
+  outline: 0 !important;
+  text-align: left !important;
+  font-size: 0.9em !important;
+}
+.ui-button-icon-only {
+  width: 2em;
+  box-sizing: border-box;
+  text-indent: -9999px;
+  white-space: nowrap;
+}
+.ui-button-icon-only .ui-icon {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+}
+.ui-datepicker,
+.ui-autocomplete.ui-widget {
+  font-size: 11px !important;
+  z-index: 25001 !important;
+}
+.ui-tabs .ui-tabs-nav {
+  font-size: 10.8px !important;
+}
+.o_tabs.ui-widget-content {
+  background: none;
+  border: none;
+  margin-bottom: 0 !important;
+}
+.o_tabs > .ui-widget-content {
+  padding-bottom: 0 !important;
+}
+.o_tabs > .ui-widget-header {
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: 1px solid;
+  background: none;
+}
+.o_tabs > .ui-corner-all {
+  -moz-border-radius: 0;
+  -webkit-border-radius: 0;
+  border-radius: 0;
+}
+.o_tabs .ui-widget-header .ui-state-default,
+.o_tabs .ui-widget-header .ui-tabs-active {
+  border: none;
+  background: none;
+}
+
+.ui-timepicker-div .ui-widget-header {
+  margin-bottom: 8px;
+}
+.ui-timepicker-div dl {
+  text-align: left;
+}
+.ui-timepicker-div dl dt {
+  float: left;
+  clear: left;
+  padding: 0 0 0 5px;
+}
+.ui-timepicker-div dl dd {
+  margin: 0 10px 10px 40%;
+}
+.ui-timepicker-div td {
+  font-size: 90%;
+}
+.ui-tpicker-grid-label {
+  background: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+.ui-timepicker-div .ui_tpicker_unit_hide {
+  display: none;
+}
+
+.ui-timepicker-div .ui_tpicker_time .ui_tpicker_time_input {
+  background: none;
+  color: inherit;
+  border: none;
+  outline: none;
+  border-bottom: solid 1px #555;
+  width: 95%;
+}
+.ui-timepicker-div .ui_tpicker_time .ui_tpicker_time_input:focus {
+  border-bottom-color: #aaa;
+}
+
+.ui-timepicker-rtl {
+  direction: rtl;
+}
+.ui-timepicker-rtl dl {
+  text-align: right;
+  padding: 0 5px 0 0;
+}
+.ui-timepicker-rtl dl dt {
+  float: right;
+  clear: right;
+}
+.ui-timepicker-rtl dl dd {
+  margin: 0 40% 10px 10px;
+}
+
+/* Shortened version style */
+.ui-timepicker-div.ui-timepicker-oneLine {
+  padding-right: 2px;
+}
+.ui-timepicker-div.ui-timepicker-oneLine .ui_tpicker_time,
+.ui-timepicker-div.ui-timepicker-oneLine dt {
+  display: none;
+}
+.ui-timepicker-div.ui-timepicker-oneLine .ui_tpicker_time_label {
+  display: block;
+  padding-top: 2px;
+}
+.ui-timepicker-div.ui-timepicker-oneLine dl {
+  text-align: right;
+}
+.ui-timepicker-div.ui-timepicker-oneLine dl dd,
+.ui-timepicker-div.ui-timepicker-oneLine dl dd > div {
+  display: inline-block;
+  margin: 0;
+}
+.ui-timepicker-div.ui-timepicker-oneLine dl dd.ui_tpicker_minute:before,
+.ui-timepicker-div.ui-timepicker-oneLine dl dd.ui_tpicker_second:before {
+  content: ":";
+  display: inline-block;
+}
+.ui-timepicker-div.ui-timepicker-oneLine dl dd.ui_tpicker_millisec:before,
+.ui-timepicker-div.ui-timepicker-oneLine dl dd.ui_tpicker_microsec:before {
+  content: ".";
+  display: inline-block;
+}
+.ui-timepicker-div.ui-timepicker-oneLine .ui_tpicker_unit_hide,
+.ui-timepicker-div.ui-timepicker-oneLine .ui_tpicker_unit_hide:before {
+  display: none;
+}
+/* Fichier css pour chrome */
+@media screen and (-webkit-min-device-pixel-ratio: 0) {
+  .ui-tabs .ui-tabs-nav {
+    padding: 0px !important;
+  }
+}
+
+/* Chaîne entre plus proches voisins, sous la carte de l'alliance */
+#o_chaineListe td,
+#o_chaineListe th {
+  padding: 2px 6px;
+}
+
+/* Fzzz : bouton Lancer mis en évidence à la fin du compte à rebours de synchronisation */
+.o_synchroPret {
+  outline: 3px solid var(--fzzz-erreur);
+  outline-offset: 2px;
+}
+
+/* Fzzz : horloge au-dessus de l'encart « S5 Pseudo ». La largeur est posée
+   en JS sur celle de l'encart ; !important protège des styles du jeu. */
+#o_horloge {
+  position: fixed !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 2px 6px !important;
+  /* même gris foncé que le cadre « S5 Pseudo » (relevé sur le jeu) */
+  background: #535642 !important;
+  border: 1px solid #737459;
+  border-radius: 6px;
+  box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.45);
+  color: #f3ead2 !important;
+  font-family: inherit;
+  text-shadow: none !important;
+  white-space: nowrap;
+  gap: 0.4em;
+  overflow: hidden;
+  z-index: 29000;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+#o_horloge.o_horlogeDeplace {
+  opacity: 0.85;
+}
+/* affichage mobile du jeu : ses menus (encadrés, Fourmilière…) s'ouvrent sous
+   la barre, là où est l'horloge ; elle s'efface tant qu'un menu est ouvert */
+@media screen and (max-width: 61em) {
+  html:not(.o_origineGenerale):has(.menuActif) #o_horloge {
+    visibility: hidden !important;
+  }
+  html:not(.o_origineGenerale):has(#o_horloge.o_horlogeSousMenu:not(.o_horlogeMasquee)) #centre {
+    padding-top: calc(53px + var(--o-horloge-hauteur, 24px) + 6px) !important;
+  }
+}
+/* croix : masquée une heure, ou jusqu'à l'ouverture d'une page d'attaque */
+#o_horloge.o_horlogeMasquee {
+  display: none !important;
+}
+#o_horloge .o_horlogeDroite {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+#o_horloge #o_horlogeFermer {
+  width: 1.5em;
+  height: 1.5em;
+  margin: 0;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  color: inherit;
+  font-size: 0.6em;
+  line-height: 1em;
+  cursor: pointer;
+}
+#o_horloge #o_horlogeFermer:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+#o_horloge #o_horlogeHeure {
+  font-size: 1em;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+  color: inherit !important;
+}
+#o_horloge.o_horlogePC #o_horlogeHeure {
+  opacity: 0.6;
+}
+#o_horloge .o_horlogeLatence {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  font-size: 0.6em;
+  white-space: nowrap;
+  color: inherit !important;
+}
+#o_horloge .o_horlogeLatence button {
+  width: 1.5em;
+  height: 1.5em;
+  margin: 0;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  color: inherit;
+  font-size: 1em;
+  line-height: 1em;
+  cursor: pointer;
+}
+#o_horloge .o_horlogeLatence button:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+#o_horloge #o_latenceValeur {
+  display: inline-block;
+  min-width: 3.4em;
+  text-align: center;
+}
+/* PC hors du fuseau de Paris : son heure sur une ligne en bas de l'horloge,
+   hors de la rangée heure + latence dont la taille est calculée en JS */
+#o_horloge #o_horlogeLocale {
+  display: none;
+}
+#o_horloge.o_horlogeAvecLocale {
+  padding-bottom: 0.9em !important;
+}
+#o_horloge.o_horlogeAvecLocale #o_horlogeLocale {
+  display: block;
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 2px;
+  font-size: 0.6em;
+  line-height: 1.2;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: inherit !important;
+}
+
+/* Fzzz : bandeau « Estimer le niveau de rentabilité du niveau supérieur »
+   sous une ligne du Laboratoire ou de la Construction (Utils.ajouterSpoilerRentabilite) */
+.o_spoilerLigne > td {
+  padding: 0 !important;
+}
+.o_spoilerCadre {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 8px 0;
+  border: 1px solid #8b7440;
+  border-radius: 6px;
+  background: #d7c384;
+  color: #3a2a0c;
+  overflow: hidden;
+}
+.o_spoilerBandeau {
+  padding: 5px 10px;
+  font-weight: bold;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+}
+.o_spoilerBandeau:hover {
+  background: #cfb978;
+}
+.o_spoilerBandeau.o_ouvert {
+  border-bottom: 1px solid #8b7440;
+}
+.o_spoilerContenu {
+  padding: 6px 10px;
+}
+.o_spoilerContenu p {
+  margin: 0 0 4px 0;
+  text-align: left;
+}
+.o_spoilerContenu table {
+  width: 100%;
+}
+.o_spoilerContenu td {
+  padding: 1px 6px;
+}
+
+/* Fzzz : lanceur de chasses, encart « Armée et niveaux utilisés » et cible */
+.o_chasseParamAide {
+  font-weight: normal;
+}
+/* l'armée et les niveaux côte à côte, l'un sous l'autre sur un écran étroit ;
+   pas de mot coupé (le cadre des dépliants coupe n'importe où sur téléphone) */
+.o_chasseParamCadre .o_spoilerContenu {
+  overflow-wrap: normal;
+}
+.o_chasseParamColonnes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-items: flex-start;
+  gap: 8px 16px;
+}
+.o_chasseParamColonnes > div {
+  flex: 1 1 20em;
+  max-width: 100%;
+}
+.o_chasseJSNMax {
+  white-space: nowrap;
+}
+.o_chasseCible {
+  cursor: help;
+}
+/* difficulté : champ libre + liste déroulante des ratios de référence */
+.o_chasseDiffCellule {
+  position: relative;
+  white-space: nowrap;
+}
+.o_chasseDiffBouton {
+  cursor: pointer;
+  padding: 0 5px;
+  user-select: none;
+  font-weight: bold;
+}
+.o_chasseDiffMenu {
+  position: absolute;
+  left: 0;
+  z-index: 20;
+  background: #d7c384;
+  border: 1px solid #8b7440;
+  border-radius: 4px;
+  text-align: left;
+}
+.o_chasseDiffItem {
+  padding: 2px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.o_chasseDiffItem:hover {
+  background: #cfb978;
+}
+/* champ calculé : grisé, un clic le fixe */
+.o_chasseCalcule,
+.o_chasseCalcule input {
+  color: #8b7440;
+  cursor: pointer;
+}
+/* colonnes stables : les textes de la colonne de droite changent souvent */
+.o_lanceurChasse {
+  table-layout: fixed;
+}
+.o_lanceurChasse td:first-child {
+  width: 32%;
+}
+.o_lanceurChasse td:nth-child(2) {
+  width: 34%;
+}
+.o_lanceurChasse .ui-spinner {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Fzzz : messagerie (couleurs : COULEURS_MESSAGES, posées par MessagerieFzzz.decorer) */
+.o_titreDefense {
+  color: var(--fzzz-msg-defense) !important;
+}
+.o_titreAttaque {
+  color: var(--fzzz-msg-attaque) !important;
+}
+.o_titreChasse {
+  color: var(--fzzz-msg-chasse) !important;
+  font-style: italic;
+}
+.o_titreConvoi {
+  color: var(--fzzz-msg-convoi) !important;
+}
+.o_titreAutre {
+  color: var(--fzzz-msg-autre) !important;
+  font-weight: bold !important;
+  text-shadow: none !important;
+}
+/* messages non lus : le jeu colore leur titre en bleu, ce que les couleurs
+ * ci-dessus masquent ; une pastille bleue le rappelle (disparaît à la lecture,
+ * quand le jeu retire .nbr_mess_non_lus_conv) */
+html:not(.o_originePage):not(.o_sans_messagerieNonLus)
+  tr.en_tete_message:has(.nbr_mess_non_lus_conv)
+  .intitule_message::before {
+  content: "● ";
+  color: #0000aa;
+  font-style: normal;
+  text-shadow: none;
+}
+.o_copierRapport {
+  /* taille fixée : le style mobile du jeu étirait l'icône (60 px de large) */
+  width: 14px !important;
+  height: 14px !important;
+  margin-left: 4px;
+  vertical-align: middle;
+  cursor: pointer;
+  opacity: 0.75;
+}
+.o_copierRapport:hover {
+  opacity: 1;
+}
+/* case « tout cocher » et copie de la sélection sur une seule ligne */
+html:not(.o_originePage) #selection_toutes_checkbox {
+  white-space: nowrap;
+}
+#o_copieManuelle {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+#o_copieManuelle p {
+  color: #fff;
+  font-weight: bold;
+}
+#o_copieManuelle textarea {
+  width: 70%;
+}
+/* Fzzz : liste des messages compactée (une ligne par message, titre tronqué) */
+html:not(.o_originePage):not(.o_sans_messagerieCompacte) tr.en_tete_message > td {
+  height: auto !important;
+  padding-top: 1px !important;
+  padding-bottom: 1px !important;
+  line-height: 1.25 !important;
+  vertical-align: middle !important;
+}
+html:not(.o_originePage):not(.o_sans_messagerieCompacte) tr.en_tete_message > td.td_objet {
+  white-space: nowrap;
+}
+html:not(.o_originePage):not(.o_sans_messagerieCompacte) tr.en_tete_message .intitule_message {
+  display: inline-block;
+  max-width: calc(100% - 7.5em);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+html:not(.o_originePage):not(.o_sans_messagerieCompacte) tr.en_tete_message > td.td_participants,
+html:not(.o_originePage):not(.o_sans_messagerieCompacte) tr.en_tete_message > td.td_coche {
+  white-space: nowrap;
+}
+/* Fzzz : boutons « Analyser » sous les rapports de la messagerie */
+.o_analyseRapport {
+  margin: 6px 0 2px 0;
+  text-align: left;
+}
+.o_analyseRapport .o_analyseContenu {
+  margin-top: 4px;
+  padding: 4px 6px;
+  border: 1px solid #8b7440;
+  border-radius: 6px;
+  background: #d7c384;
+  color: #3a2a0c;
+}
+.o_analyseRapport .o_analyseContenu td {
+  padding: 1px 6px;
+}
+.o_analyseRapport .o_analyseSonde {
+  margin-top: 6px;
+}
+
+/* Fzzz : variations dans les analyses de RC (favorable / défavorable au joueur) */
+.o_varPos {
+  color: var(--fzzz-succes) !important;
+  font-weight: bold;
+}
+.o_varNeg {
+  color: var(--fzzz-erreur) !important;
+  font-weight: bold;
+}
+
+/* Fzzz : bilan compact des chasses (messagerie) */
+.o_bilanChasse .o_bilanEntete {
+  margin: 2px 0 4px 0;
+  text-align: left;
+}
+.o_bilanChasse .o_bilanEntete img {
+  height: 14px;
+  vertical-align: middle;
+}
+.o_bilanTable {
+  border-collapse: collapse;
+}
+.o_bilanTable td {
+  padding: 0 8px !important;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.o_bilanTable td img {
+  height: 16px;
+  width: auto;
+  vertical-align: middle;
+}
+.o_bilanTable tr:nth-child(even) {
+  background: rgba(0, 0, 0, 0.05);
+}
+.o_bilanTable .o_bilanSeparation td {
+  height: 4px;
+  border-top: 1px solid #8b7440;
+}
+.o_bilanTable .o_bilanUnite {
+  color: var(--fzzz-secondaire);
+  font-weight: bold;
+}
+.o_bilanTable .o_bilanXp {
+  color: var(--fzzz-secondaire);
+}
+.o_analyseRapport .o_analyseChoix {
+  margin-bottom: 4px;
+}
+
+/* Fzzz : bilan de chasse à gauche, graphe des pertes à droite */
+.o_analyseLigne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+.o_analyseGauche {
+  flex: 0 0 auto;
+}
+.o_analyseDroite {
+  flex: 1 1 280px;
+  min-width: 280px;
+}
+.o_grapheActions {
+  text-align: center;
+}
+
+/* Fzzz : tableau du bilan de chasse et chien (FdF en hausse ou en baisse) côte à côte */
+.o_bilanCorps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.o_bilanChien {
+  width: 200px;
+  height: auto;
+  border-radius: 6px;
+}
+/* lignes d'unités : moins importantes, sans gras */
+.o_bilanTable .o_bilanLigneUnite td,
+.o_bilanTable .o_bilanLigneUnite .o_bilanUnite,
+.o_bilanTable .o_bilanLigneUnite .o_varPos,
+.o_bilanTable .o_bilanLigneUnite .o_varNeg {
+  font-weight: normal !important;
+}
+
+/* Fzzz : toutou centré dans l'espace à droite du tableau du bilan */
+.o_bilanChienZone {
+  flex: 1 1 200px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+/* écran étroit : l'analyse tient dans le cadre du message (bilan, tableau
+   qui défile dans son cadre, toutou réduit sous le tableau, graphe pleine largeur) */
+@media (max-width: 760px) {
+  .o_analyseRapport .o_analyseContenu {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .o_analyseLigne {
+    display: block;
+    max-width: 100%;
+  }
+  .o_analyseGauche,
+  .o_analyseDroite {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .o_analyseDroite {
+    margin-top: 8px;
+  }
+  .o_bilanCorps {
+    display: block;
+  }
+  .o_bilanChasse .o_bilanEntete {
+    overflow-wrap: anywhere;
+  }
+  .o_analyseRapport .o_bilanTable {
+    max-width: 100%;
+    font-size: 0.85em;
+  }
+  .o_bilanTable td {
+    padding: 0 3px !important;
+  }
+  .o_bilanChien {
+    width: 110px;
+  }
+  .o_bilanChienZone {
+    margin-top: 4px;
+  }
+}
+/* Fzzz : boutons de partage avec l'alliance sous le titre de la messagerie */
+#o_partageAlliance {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0 10px 0;
+}
+#o_partageAlliance .o_button {
+  margin: 0;
+  padding: 3px 10px;
+  font-size: var(--fzzz-reduit);
+  white-space: nowrap;
+}
+
+/* Fzzz : synthèse des chasses en cours (Ressources.php) */
+#o_syntheseChasses td {
+  padding: 2px 8px;
+}
+#o_syntheseChasses td.o_aide {
+  cursor: help;
+}
+.o_syntheseTotal td {
+  border-top: 1px solid currentColor;
+}
+#o_syntheseChasses {
+  margin: 4px 0 10px 0;
+}
+#o_syntheseChasses .o_syntheseUnites {
+  text-align: left;
+  font-size: var(--fzzz-reduit);
+}
+.o_syntheseBoutons {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.o_syntheseBoutons .o_button {
+  margin: 0;
+  padding: 3px 10px;
+  font-size: var(--fzzz-reduit);
+}
+
+/* Fzzz : chasses et floods partagés (page membre) */
+#o_chassesPartagees,
+#o_chassesPartagees table {
+  font: inherit;
+}
+#o_chassesPartagees .o_partageTitre {
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--fzzz-normal);
+  margin: 10px 0 4px 0;
+}
+#o_chassesPartagees td {
+  padding: 2px 22px;
+}
+#o_chassesPartagees td {
+  font-weight: normal;
+}
+#o_chassesPartagees .o_partageEntete td {
+  font-weight: bold;
+}
+#o_chassesPartagees .o_partageSynthese {
+  display: inline-block;
+  border: 1px solid var(--fzzz-succes);
+  border-radius: 4px;
+  padding: 6px 18px;
+  background: rgba(255, 255, 255, 0.25);
+}
+#o_chassesPartagees .o_partageSynthese .o_partageTitre {
+  margin: 0 0 4px 0;
+}
+.o_attaquesLancees .o_button {
+  margin: 0;
+  padding: 1px 6px;
+  font-size: var(--fzzz-petit);
+}
+.o_attaqueAnnuler a,
+.o_chasseAnnuler a {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--fzzz-erreur);
+  border-radius: 4px;
+  color: var(--fzzz-erreur) !important;
+  font-size: var(--fzzz-petit);
+  font-weight: bold;
+  text-decoration: none;
+}
+#o_chassesPartagees .o_partageVariation {
+  font-size: var(--fzzz-petit);
+  padding-left: 6px;
+}
+
+/* Fzzz : encarts repliables (Utils.spoiler) */
+.o_spoilerTitre {
+  cursor: pointer;
+  font-weight: bold;
+  user-select: none;
+  margin: 4px 0;
+  font-size: var(--fzzz-titre);
+}
+.o_spoilerTitre:hover {
+  text-decoration: underline;
+}
+.o_spoilerFleche {
+  display: inline-block;
+  width: 1em;
+  font-size: var(--fzzz-petit);
+}
+.o_affichageFzzz {
+  display: block;
+  text-align: left;
+  margin: 3px 0;
+  cursor: pointer;
+}
+.o_couleurMessage {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.o_couleurMessage input[type="color"] {
+  width: 28px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--fzzz-secondaire);
+}
+#o_chassesPartagees .o_partageSpoiler {
+  color: inherit;
+  font-size: var(--fzzz-titre);
+  margin: 6px 0;
+}
+
+/* Fzzz : page Membres de l'alliance */
+.o_allVueActive {
+  font-weight: bold;
+  text-decoration: underline;
+}
+#o_allInfobulle {
+  position: absolute;
+  z-index: 10000;
+  background: #f4e6c3;
+  border: 1px solid #8b7440;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: var(--fzzz-reduit);
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+#o_allInfobulle td {
+  padding: 0 6px;
+  white-space: nowrap;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance .o_allColFzzz {
+  white-space: nowrap;
+  /* DataTables fige des largeurs en ligne à l'initialisation : on les écrase */
+  width: 1% !important;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance th.o_allColFzzz {
+  white-space: normal;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance .o_allRang {
+  padding-right: 8px;
+}
+/* vue Floods : rang, pseudo et terrain au plus juste, les colonnes de
+   l'extension se partagent la place restante */
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance.o_allVueFloods .o_allPseudo {
+  width: 1% !important;
+  white-space: nowrap;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance.o_allVueFloods .o_allColFzzz {
+  width: auto !important;
+}
+/* épées de portée serrées contre le terrain, chacune dans sa colonne */
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance .o_allEpeeG,
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance .o_allEpeeD {
+  width: 1% !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  white-space: nowrap;
+  background-image: none !important;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance td.o_allEpeeG {
+  text-align: right !important;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance td.o_allEpeeD {
+  text-align: left !important;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance td.o_allTerrain {
+  width: 1% !important;
+  white-space: nowrap;
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+}
+/* épées de portée calculées par l'extension (comptes sans Compte+) */
+.o_epee {
+  font-weight: bold;
+  font-size: 1.15em;
+  text-decoration: none;
+}
+.o_epeeBleue {
+  color: #1f3fa8;
+}
+.o_epeeRouge,
+.o_epeeRouge:visited {
+  color: #b42318;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance td.o_allVide {
+  text-align: center;
+}
+/* tableau des membres : même largeur dans les trois vues ; rang à largeur fixe
+   (12 caractères et les épées de portée) */
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance {
+  width: 100% !important;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance .o_allRang {
+  width: calc(13ch + 2.4em) !important;
+  min-width: calc(13ch + 2.4em);
+  max-width: calc(13ch + 2.4em);
+  white-space: nowrap;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance th,
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance td {
+  text-align: center !important;
+}
+/* mesure de la largeur naturelle d'une vue (AllianceFzzz) */
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance.o_allMesure {
+  width: auto !important;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance.o_allMesure .o_allColFzzz {
+  width: auto !important;
+}
+#o_allInfobulle .o_allInfoCible {
+  font-style: italic;
+}
+/* seconde de lancement pour arriver après un mouvement partagé (colonne Synchro) */
+.o_synchroLancement {
+  white-space: nowrap;
+}
+.o_synchroPassee {
+  font-style: italic;
+  color: var(--fzzz-secondaire);
+}
+/* « HdP (heure) » : la cible sera hors de portée à l'arrivée du flood ; « HdP »
+   passe au-dessus de l'heure plutôt que d'élargir le tableau hors du cadre */
+.o_synchroHorsPortee {
+  color: var(--fzzz-erreur);
+  white-space: normal;
+}
+.o_synchroHeure {
+  white-space: nowrap;
+}
+/* écran tactile : le tableau de l'infobulle, plus large que l'écran, défile au doigt */
+@media (hover: none) {
+  #o_allInfobulle {
+    pointer-events: auto;
+  }
+}
+/* « à portée le … » après le pseudo (page Membres, page d'un membre) */
+.o_portee {
+  font-weight: normal;
+}
+.o_porteeHeure {
+  padding: 0 4px;
+  border: 1px solid #8b7440;
+  border-radius: 3px;
+  background: #fff8d6;
+  font-weight: bold;
+  white-space: nowrap;
+}
+/* TdC à l'arrivée d'une attaque lancée à l'ouverture de la page (page
+   Membres, page d'un membre) */
+/* ligne du joueur, surlignée comme o_ligneArrivee ; ombres intérieures plutôt
+   que bordures : la largeur du tableau ne change pas (téléphone) */
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance tbody tr.o_allMoi > td {
+  font-weight: bold;
+  background: #fff8d6;
+  box-shadow:
+    inset 0 1px #8b7440,
+    inset 0 -1px #8b7440;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance tbody tr.o_allMoi > td:first-child {
+  box-shadow:
+    inset 1px 0 #8b7440,
+    inset 0 1px #8b7440,
+    inset 0 -1px #8b7440;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance tbody tr.o_allMoi > td:last-child {
+  box-shadow:
+    inset -1px 0 #8b7440,
+    inset 0 1px #8b7440,
+    inset 0 -1px #8b7440;
+}
+/* tutoriel (« L'heure de synchro ») : info-bulle d'un membre au-dessus du voile, sous la bulle */
+html:has(#o_tutoCadre) #o_allInfobulle {
+  z-index: 99995;
+}
+/* ligne de joueur_fictif, membre inventé du tutoriel Passeur */
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance tbody tr.o_allFictif > td {
+  font-style: italic;
+  color: var(--fzzz-secondaire);
+}
+/* « Gérer MF » : boutons à droite de « Rechercher : », membres hors de portée
+   atténués, cibles choisies encadrées en vert (ombres : la largeur ne bouge pas) */
+#o_allMFBoutons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+/* boutons de vue de DataTables (« Standard »…), au vert du flood sur le terrain (o_lieu1) */
+#o_allMFBoutons .dt-button {
+  margin: 0;
+}
+#o_allMFBoutons .dt-button,
+#tabMembresAlliance .o_allMFChoix {
+  font-weight: bold;
+}
+#o_allMFRecap {
+  clear: both;
+  margin: 6px 0;
+  text-align: left;
+}
+#o_allMFRecap p {
+  margin: 4px 0;
+}
+.o_allMFDefile {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.o_allMFListe th,
+.o_allMFListe td {
+  padding: 2px 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+.o_allMFListe .left {
+  text-align: left;
+}
+/* en-têtes sur deux lignes : la liste tient dans la largeur d'un téléphone */
+.o_allMFListe th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+.o_allMFMinute {
+  font-size: var(--fzzz-petit);
+  opacity: 0.8;
+}
+/* taille du tableau (déjà réduite sur un téléphone) : pas les 0,88 em des boutons de DataTables */
+#tabMembresAlliance .o_allMFChoix {
+  margin: 0;
+  padding: 0.3em 0.8em;
+  font-size: inherit;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance tbody tr.o_allMFHors > td {
+  opacity: 0.4;
+}
+html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance tbody tr.o_allMFChoisi > td {
+  background: #e4f1d2;
+  box-shadow:
+    inset 0 2px var(--fzzz-succes),
+    inset 0 -2px var(--fzzz-succes);
+}
+html:not(.o_desactivee):not(.o_originePage)
+  #tabMembresAlliance
+  tbody
+  tr.o_allMFChoisi
+  > td:first-child {
+  box-shadow:
+    inset 2px 0 var(--fzzz-succes),
+    inset 0 2px var(--fzzz-succes),
+    inset 0 -2px var(--fzzz-succes);
+}
+html:not(.o_desactivee):not(.o_originePage)
+  #tabMembresAlliance
+  tbody
+  tr.o_allMFChoisi
+  > td:last-child {
+  box-shadow:
+    inset -2px 0 var(--fzzz-succes),
+    inset 0 2px var(--fzzz-succes),
+    inset 0 -2px var(--fzzz-succes);
+}
+#o_allInfobulle tr.o_ligneArrivee > td,
+#o_chassesPartagees tr.o_ligneArrivee > td {
+  font-weight: bold;
+  background: #fff8d6;
+  border-top: 1px solid #8b7440;
+  border-bottom: 1px solid #8b7440;
+}
+#o_allInfobulle tr.o_ligneArrivee > td:first-child,
+#o_chassesPartagees tr.o_ligneArrivee > td:first-child {
+  border-left: 1px solid #8b7440;
+}
+#o_allInfobulle tr.o_ligneArrivee > td:last-child,
+#o_chassesPartagees tr.o_ligneArrivee > td:last-child {
+  border-right: 1px solid #8b7440;
+}
+#o_chassesPartagees .o_allInfoCible {
+  font-style: italic;
+  padding-left: 6px;
+}
+/* Fzzz : précision sur une prise de flood (plafond des 20 %, hors portée) */
+.o_priseNote {
+  font-size: var(--fzzz-petit);
+  font-style: italic;
+  opacity: 0.85;
+  color: var(--fzzz-secondaire);
+}
+
+/* ==================================================================
+   Fzzz : affichage mobile (écran étroit, Firefox pour Android…)
+   Les tableaux larges défilent horizontalement dans leur cadre au lieu
+   d'élargir la page ; les rangées de boutons passent à la ligne.
+   ================================================================== */
+@media (max-width: 760px) {
+  /* tableaux ajoutés par Fzzz / Toolzzz : défilement horizontal */
+  .o_attaquesLancees,
+  #o_chassesPartagees table,
+  #o_syntheseChasses table,
+  #o_simulationFlood,
+  .o_bilanTable,
+  #o_allInfobulle table {
+    display: block;
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* dans une case du tableau du jeu (Ressources) : prend la largeur de la
+     case sans l'élargir, son tableau défile */
+  #o_syntheseChasses {
+    width: 0;
+    min-width: 100%;
+  }
+  #o_syntheseChasses table {
+    max-width: 100%;
+  }
+  /* liste des unités lisible : le tableau défile plutôt que de l'écraser */
+  #o_syntheseChasses .o_syntheseUnites {
+    min-width: 14em;
+  }
+  .o_attaquesLancees td,
+  .o_attaquesLancees th,
+  #o_chassesPartagees td {
+    padding: 1px 4px;
+  }
+  /* valeurs (dates, cm²) sur une ligne : le tableau défile si besoin */
+  #o_chassesPartagees td,
+  .o_attaquesLancees td {
+    white-space: nowrap;
+  }
+  /* encarts : jamais plus larges que l'écran */
+  .o_blocAttaques,
+  #o_chassesPartagees,
+  .o_partageSynthese,
+  #o_syntheseChasses,
+  #o_prepaFlood,
+  #o_partageAlliance,
+  .o_spoilerCadre,
+  .o_analyseLigne {
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+  }
+  .o_partageSynthese {
+    display: block;
+    padding: 4px 6px;
+  }
+  .o_spoilerCadre,
+  .o_spoilerBandeau {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* rangées de boutons : retour à la ligne */
+  #o_partageAlliance,
+  .o_attaquesBoutons,
+  .o_syntheseBoutons,
+  .o_analyseLigne {
+    flex-wrap: wrap !important;
+  }
+  #o_partageAlliance .o_button,
+  .o_attaquesBoutons .o_button,
+  .o_syntheseBoutons .o_button,
+  .o_attaquesLancees .o_button {
+    white-space: normal;
+  }
+  /* page Membres : le cadre du jeu suit le tableau jusqu'à presque toute la
+     largeur de l'écran (32 px : marges et bords du cadre, sans élargir la
+     page) ; au-delà, la police se réduit (AllianceFzzz.ajusterTaille), puis
+     le tableau défile */
+  html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance_wrapper {
+    width: auto !important;
+    max-width: calc(100vw - 32px);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance_wrapper .dt-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  html:not(.o_desactivee):not(.o_originePage) #tabMembresAlliance_wrapper .dataTables_filter {
+    float: none;
+    text-align: left;
+  }
+  /* simulateur de Calystène (affichage d'origine) : défilement horizontal */
+  /* formulaires Toolzzz (lanceurs de chasse et de flood, page d'attaque) */
+  fieldset#o_prepaFlood,
+  #o_prepaChasse,
+  #o_formRessource {
+    min-width: 0;
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+  }
+  #o_formRessource table,
+  #o_prepaChasse table {
+    display: block;
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #o_floodTDCA,
+  #o_floodTDCB,
+  #o_simulationFlood input {
+    max-width: 6.5em;
+  }
+  /* infobulle : sous le doigt, dans l'écran */
+  #o_allInfobulle {
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+  }
+  /* messagerie : titres sur plusieurs lignes, la liste ne dépasse plus l'écran */
+  html:not(.o_originePage):not(.o_sans_messagerieCompacte) tr.en_tete_message > td.td_objet {
+    white-space: normal;
+  }
+  html:not(.o_originePage):not(.o_sans_messagerieCompacte) tr.en_tete_message .intitule_message {
+    display: inline;
+    max-width: none;
+    white-space: normal;
+  }
+  html:not(.o_originePage):not(.o_sans_messagerieCompacte) tr.en_tete_message > td.td_participants {
+    white-space: normal;
+  }
+  html:not(.o_originePage) tr.en_tete_message > td.td_coche img.o_copierRapport {
+    display: block;
+    margin: 2px 0 0 0;
+  }
+  /* Ressources : choix d'affectation des ouvrières sur plusieurs lignes */
+  td.o_affectationChoix,
+  td:has(> label > #o_ratioRadio) {
+    white-space: normal !important;
+  }
+  /* boîtes d'outils (Chasse, Combat, Paramètres) : dans l'écran, contenu défilant */
+  .o_content {
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+  }
+  .o_content .ui-tabs-panel {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Fzzz : suivi des convois OUAF, devant chaque convoi (page Convois) */
+.o_ouafLigne {
+  font-size: var(--fzzz-reduit);
+  white-space: nowrap;
+  margin-right: 6px;
+}
+/* boutons natifs, comme « Lancer le convoi », « Demander » et « Vérifier » */
+.o_ouafLigne button {
+  margin: 0;
+}
+.o_ouafOui {
+  color: var(--fzzz-succes);
+  font-weight: bold;
+}
+/* Fzzz : convois en cours en deux colonnes (CommerceFzzz.colonnes) : le « - »
+   et l'état de suivi à gauche, le texte replié sous « Vous allez… » */
+.o_convois {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  row-gap: 2px;
+}
+.o_convoi {
+  display: contents;
+}
+.o_convoiEtat {
+  font-weight: bold;
+  white-space: nowrap;
+}
+.o_convoiTexte {
+  overflow-wrap: break-word;
+}
+/* Fzzz : bloc « Récapitulatif » (page Convois) */
+#o_convoisMembres {
+  /* largeur du cadre « Organiser un convoi » (CommerceFzzz.calerSurCadreConvoi) */
+  box-sizing: border-box;
+  width: 85%;
+  margin: 24px auto 0;
+  padding: 6px 10px 10px;
+}
+/* plus large que le cadre (téléphone, colonne « Statut des stocks ») : le tableau
+   défile dans sa largeur au lieu d'élargir la page */
+.o_convoisMembresDefile {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.o_convoisMembresTitre {
+  margin: 0 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+}
+.o_convoisMembres td,
+.o_convoisMembres th {
+  padding: 2px 4px;
+  white-space: nowrap;
+}
+/* en-têtes sur deux lignes au besoin : les colonnes prennent la largeur des valeurs */
+.o_convoisMembres th {
+  white-space: normal;
+  line-height: 1.15;
+  vertical-align: bottom;
+}
+.o_convoisMembres tbody tr:nth-child(even) {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+.o_convoisMembres tfoot td {
+  text-align: left;
+  padding-top: 4px;
+}
+.o_convoisMembres tfoot tr.o_convoisTotal td {
+  text-align: inherit;
+  font-weight: bold;
+  border-top: 1px solid rgba(0, 0, 0, 0.25);
+}
+.o_convoisARecevoir {
+  color: var(--fzzz-secondaire);
+  white-space: nowrap;
+}
+/* liens du pied : à la ligne plutôt qu'élargir le tableau (téléphone) */
+.o_convoisMembres tfoot td[colspan] {
+  white-space: normal;
+}
+#o_convoisMembreAjouter,
+#o_convoisMembresTous,
+#o_convoisMembresRetirer {
+  display: inline-block;
+  white-space: nowrap;
+}
+#o_convoisMembreAjouter,
+#o_convoisMembresTous {
+  margin-right: 12px;
+}
+#o_convoisMembresRetirer.o_convoisLienInactif {
+  pointer-events: none;
+  opacity: 0.45;
+}
+.o_convoisMoi {
+  margin: 0 0 6px;
+  text-align: left;
+}
+/* page Convois : prochain lancement optimisé, au-dessus du Récapitulatif,
+   séparé des convois en cours par un trait pointillé (demande du mainteneur) */
+#o_convoiOptimise {
+  margin: 10px 0 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--fzzz-secondaire);
+  text-align: left;
+}
+#o_convoiOptimise .o_creneauHeure {
+  color: var(--fzzz-succes);
+}
+#o_convoiOptimise .o_creneauAvecDetail {
+  cursor: help;
+}
+/* les événements souris d'un toucher passent à la mention, sinon elle est
+   « quittée » et la bulle se ferme ; moins large sur un téléphone */
+.ui-tooltip.o_creneauInfobulle {
+  max-width: min(92vw, 500px) !important;
+  pointer-events: none;
+}
+.o_creneauInfobulle .o_creneauDetail {
+  margin: 0;
+  padding-left: 1.2em;
+}
+/* temps de lecture du site de suivi, sous le titre du Récapitulatif */
+.o_convoisChargement {
+  margin: 0 0 6px;
+  text-align: left;
+  color: var(--fzzz-secondaire);
+}
+.o_convoisDemande,
+.o_convoisPlace {
+  margin: 0 0 6px;
+  text-align: left;
+  line-height: 1.8;
+}
+.o_convoisDemandeMontant,
+.o_convoisPlaceMontant {
+  max-width: 7.5em;
+}
+/* résultat de la demande sous les boutons, aligné à gauche */
+.o_convoisDemandeEtat,
+.o_convoisPlaceEtat {
+  display: block;
+  line-height: 1.3;
+}
+.o_convoisMoiOk {
+  color: var(--fzzz-succes);
+}
+.o_convoisMoiErreur {
+  color: var(--fzzz-erreur);
+}
+/* mes indications sous le titre du Récapitulatif, aux couleurs du tableau quand elles sont
+   actives (demande du mainteneur, 21/12/2026) : toute la ligne, champ compris ; les erreurs
+   restent en rouge, les boutons natifs */
+.o_convoisMoi.o_convoisActif label {
+  color: var(--fzzz-erreur);
+}
+.o_convoisDemande.o_convoisActif,
+.o_convoisDemande.o_convoisActif .o_convoisDemandeMontant,
+.o_convoisDemande.o_convoisActif .o_convoisMoiOk {
+  color: var(--fzzz-avance);
+}
+.o_convoisPlace.o_convoisActif,
+.o_convoisPlace.o_convoisActif .o_convoisPlaceMontant,
+.o_convoisPlace.o_convoisActif .o_convoisMoiOk {
+  color: var(--fzzz-info);
+}
+/* Fzzz : bloc « Vérification des convois » (page Convois, VerifConvois) */
+#o_verifConvois {
+  box-sizing: border-box;
+  width: 85%;
+  margin: 24px auto 0;
+  padding: 6px 10px 10px;
+  text-align: left;
+}
+#o_verifConvois p {
+  margin: 0 0 6px;
+}
+.o_verifIntro,
+.o_verifNote {
+  font-size: var(--fzzz-reduit);
+  color: var(--fzzz-secondaire);
+}
+.o_verifErreur,
+.o_verifRouge {
+  color: var(--fzzz-erreur);
+}
+.o_verifTable td,
+.o_verifTable th {
+  padding: 2px 4px;
+  white-space: nowrap;
+  text-align: left;
+}
+.o_verifTable td.right {
+  text-align: right;
+}
+/* état et type à la ligne plutôt que faire défiler le tableau dans le cadre */
+.o_verifTable td.o_verifEtatLigne,
+.o_verifTable td.o_verifType {
+  white-space: normal;
+}
+.o_verifTable td.o_verifEtatLigne {
+  min-width: 10em;
+}
+.o_verifTable th {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+}
+/* conformes affichés, les autres mis en avant */
+.o_verifTable tr.o_verif_ok td.o_verifEtatLigne {
+  color: var(--fzzz-succes);
+}
+.o_verifTable tr.o_verif_route td.o_verifEtatLigne {
+  color: var(--fzzz-info);
+}
+/* conversation pas lue : ni conforme ni anomalie */
+.o_verifTable tr.o_verif_nonverifie td.o_verifEtatLigne {
+  color: var(--fzzz-secondaire);
+}
+.o_verifTable tr.o_verif_attention {
+  background-color: rgba(156, 75, 0, 0.12);
+}
+.o_verifTable tr.o_verif_attention td.o_verifEtatLigne {
+  color: var(--fzzz-alerte);
+  font-weight: bold;
+}
+.o_verifTable tr.o_verif_anomalie {
+  background-color: rgba(176, 0, 32, 0.13);
+}
+.o_verifTable tr.o_verif_anomalie td.o_verifEtatLigne {
+  color: var(--fzzz-erreur);
+  font-weight: bold;
+}
+/* lien discret, à droite sous le tableau : positions des membres relues au clic */
+.o_convoisPositions,
+.o_convoisPositions:visited {
+  float: right;
+  margin-left: 12px;
+  color: var(--fzzz-secondaire);
+  font-size: var(--fzzz-petit);
+  font-style: italic;
+  opacity: 0.85;
+}
+.o_convoisPositions.o_enCours {
+  pointer-events: none;
+  opacity: 0.6;
+}
+.o_triIcone {
+  display: inline-block;
+  min-width: 1.1em;
+  cursor: pointer;
+  user-select: none;
+  opacity: 0.45;
+}
+.o_triIcone.o_triActif {
+  opacity: 1;
+}
+.o_convoisMembreRetirer {
+  cursor: pointer;
+  color: var(--fzzz-erreur);
+  font-weight: bold;
+}
+/* destinataire qui ne veut pas de convois (case du site de suivi), marques cumulables des
+   Préférences ; « ⚠️ Plein ⚠️ » reste lisible sur une ligne barrée. Seule la ligne du convoi
+   classique est barrée : un trait sur la cellule passerait aussi sur l'avance dessous */
+.o_convoisMembres
+  tr.o_convoisBarree
+  > td:not(:last-child):not(.o_convoisMembreStatut):not(.o_convoisAFaire),
+.o_convoisMembres tr.o_convoisBarree:not(.o_convoisPlusieurs) > td.o_convoisAFaire,
+.o_convoisMembres
+  tr.o_convoisBarree
+  > td.o_convoisAFaire
+  > .o_convoisSousLigne[data-ligne="convoi"] {
+  text-decoration: line-through;
+}
+.o_convoisMembres tr.o_convoisRouge td,
+.o_convoisMembres tr.o_convoisRouge a {
+  color: var(--fzzz-erreur);
+}
+/* « ⚠️ Plein ⚠️ » se replie : la colonne prend 54 px au lieu de 84 sur un iPhone */
+.o_convoisMembres td.o_convoisMembreStatut {
+  white-space: normal;
+}
+/* joueur à plusieurs statuts (convoi, avance…) : une ligne par statut dans « Convoi à faire »
+   et « Statut des stocks », sur une ligne chacune pour rester alignées ; le joueur et ses temps
+   sur la première */
+.o_convoisMembres tr.o_convoisPlusieurs > td {
+  vertical-align: baseline;
+}
+.o_convoisMembres .o_convoisSousLigne {
+  white-space: nowrap;
+}
+/* avance demandée sur le site de suivi, en vert ; un lien (clic : le formulaire de convoi
+   rempli), sans le gras des liens du jeu (choix du mainteneur, 22/12/2026) */
+.o_convoisMembres .o_convoisAvance {
+  color: var(--fzzz-avance);
+  font-weight: normal;
+}
+/* vert aussi sur une ligne en rouge, dont la règle vise ses liens */
+.o_convoisMembres tr.o_convoisRouge a.o_convoisAvance {
+  color: var(--fzzz-avance);
+}
+/* « (+avance) » de la colonne « Statut des stocks » ; vert aussi sur une ligne en rouge */
+.o_convoisMembres .o_convoisAvanceStatut {
+  color: var(--fzzz-avance);
+  font-weight: bold;
+}
+/* place libre en stock indiquée sur le site de suivi, en bleu (bleu aussi sur une ligne en rouge) */
+.o_convoisMembres .o_convoisPlaceLibre {
+  color: var(--fzzz-info);
+}
+.o_convoisMembres .o_convoisPlaceLibreStatut {
+  color: var(--fzzz-info);
+  font-weight: bold;
+}
+/* champ vers lequel Fzzz renvoie (mot de passe du suivi OUAF à renseigner) */
+.o_champSignale {
+  outline: 2px solid #c27c0e;
+}
+
+/* Fzzz : ligne du compte à rebours réservée (page d'attaque), chiffres de largeur fixe */
+.o_syncReserve {
+  min-height: 1.3em;
+}
+/* page d'attaque : compte à rebours sous les unités gardées du formulaire, sans marge (sa
+   ligne vide reste réservée), et un espace entre le cadre « Armée » et le Lanceur de Flood */
+#o_jeuGardees + #o_syncA {
+  margin: 0;
+}
+#o_prepaFlood {
+  margin-top: 24px;
+}
+#o_decSyncA {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fzzz : bandeau d'alerte de ponte, sous le menu du jeu (Utils.calerSousMenu) :
+   fin, mais d'une couleur vive pour attirer l'œil */
+#o_alertePonte {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding: 1px 4px 1px 8px;
+  background: #ffe066;
+  border: 2px solid #d32f2f;
+  border-radius: 4px;
+  color: #8b0000;
+  text-align: left;
+  font-size: 0.9em;
+  line-height: 1.3;
+}
+#o_alertePonte.o_alertePonteArretee {
+  background: #d32f2f;
+  color: #fff;
+}
+.o_alertePonteSymbole {
+  font-size: 1.15em;
+  line-height: 1;
+  color: #d32f2f;
+}
+.o_alertePonteArretee .o_alertePonteSymbole {
+  color: #fff;
+}
+.o_alertePonteTexte,
+.o_alertePonteTexte:visited,
+.o_alertePonteTexte:hover {
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+}
+.o_alertePonteFermer {
+  flex: none;
+  min-width: 22px;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* rappel « Export des chasses à faire » (rôle Chasseur), sous le menu comme
+   le bandeau de ponte, en bleu : une tâche, pas une alerte */
+#o_rappelExport {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding: 1px 4px 1px 8px;
+  background: #e3f2fd;
+  border: 2px solid #1565c0;
+  border-radius: 4px;
+  color: #0d47a1;
+  text-align: left;
+  font-size: 0.9em;
+  line-height: 1.3;
+}
+.o_rappelExportSymbole {
+  font-size: 1.05em;
+  line-height: 1;
+}
+.o_rappelExportTexte,
+.o_rappelExportTexte:visited,
+.o_rappelExportTexte:hover {
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+}
+.o_rappelExportFermer {
+  flex: none;
+  min-width: 22px;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Fzzz : nouveautés dans le toast de mise à jour (Nouveautes.html) */
+.o_nouveautes {
+  margin: 2px 0 6px 16px !important;
+  padding: 0 !important;
+}
+.o_nouveautes li {
+  list-style: disc;
+  margin: 0 !important;
+}
+/* « Flooder » et son « + partager » empilés, même largeur, « + partager » en
+   haut (column-reverse : il suit le bouton dans le HTML) */
+.o_pile {
+  display: inline-flex;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 4px;
+  vertical-align: top;
+}
+.o_pile .o_button {
+  margin-left: 0;
+  margin-right: 0;
+}
+/* Ressources : floods partagés sur le joueur, sous « Envoyer » du lanceur de
+   chasses, sur toute sa largeur (mainteneur, 21/11/2026) */
+.o_alerteFloods {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+  border: 2px solid var(--fzzz-erreur);
+  border-radius: 6px;
+  padding: 4px 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.o_alerteFloods[hidden] {
+  display: none;
+}
+.o_alerteFloodsTitre {
+  color: var(--fzzz-erreur);
+  font-weight: bold;
+}
+/* « 1 h », « −20 600 cm² » jamais coupés en fin de ligne */
+.o_alerteFloods span {
+  white-space: nowrap;
+}
+/* Lanceur de Flood : boutons à gauche ; TdC à l'impact sous « Mon Terrain »
+   et la cible, à droite des boutons (au-dessus d'eux sur téléphone) */
+#o_prepaFlood .o_floodBoutons {
+  text-align: left;
+  margin: 4px 0;
+}
+#o_simulationFlood .o_floodBoutonsCase {
+  text-align: left;
+  vertical-align: top;
+  padding: 4px 0;
+}
+#o_simulationFlood .o_floodImpact,
+#o_simulationFlood .o_floodImpactInfo,
+#o_simulationFlood .o_floodActuel,
+#o_simulationFlood .o_floodActuelInfo {
+  vertical-align: top;
+  text-align: center;
+}
+#o_simulationFlood .o_floodActuel {
+  padding-top: 8px;
+}
+#o_simulationFlood .o_tdcImpact,
+#o_simulationFlood .o_tdcActuel {
+  font-weight: bold;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+#o_simulationFlood .o_floodHorsPortee,
+#o_simulationFlood .o_floodPortee {
+  color: var(--fzzz-erreur);
+  font-weight: bold;
+}
+#o_simulationFlood .o_floodPortee {
+  text-align: center;
+}
+/* unités gardées au flood (lanceur, multi-flood, préférences) : une ligne
+   par unité ; chaque ligne passe à la ligne sur téléphone */
+.o_gardees {
+  margin: 8px 0;
+  text-align: left;
+}
+.o_gardeesTete,
+.o_gardeesLigne,
+.o_gardeesResultat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 3px 0;
+}
+/* page Armée : déplacement d'armée resserré */
+.o_deplacerArmee h3 {
+  margin: 0 0 2px;
+}
+.o_deplacerArmee td {
+  padding: 1px 4px;
+}
+.o_deplacerArmee td.left {
+  padding: 1px 10px;
+  vertical-align: top;
+}
+#o_statArmee .o_spoilerTitre {
+  margin: 4px 0 2px;
+}
+/* page Armée : même écart vertical entre tous les blocs */
+.o_blocArmee {
+  box-sizing: border-box;
+  margin: 0 auto 10px !important;
+}
+/* « Mes attaques en cours » collé sous le menu, visible en défilant (AttaqueLancee.epingler) */
+#o_attaquesLancees.o_epingle {
+  position: sticky;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+/* « Mes attaques en cours » : parchemin dans un cadre de bois, bandeau vert,
+   boutons-onglets colorés (fond opaque : la page défile dessous) */
+#o_attaquesLancees {
+  box-sizing: border-box;
+  padding: 0 !important;
+  background: linear-gradient(#f6ecd3, #efe1bf);
+  border: 3px solid #6b4423;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 1px #c9a46a,
+    0 3px 6px rgba(0, 0, 0, 0.35);
+  color: #3b2a17;
+}
+#o_attaquesLancees .o_attaquesTitre {
+  margin: 0;
+  padding: 3px 8px;
+  /* remplacé au chargement par le fond du menu du jeu (AttaqueLancee.epingler) */
+  background: linear-gradient(#3a3a3a, #1c1c1c);
+  border-bottom: 2px solid #6b4423;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+#o_attaquesLancees .o_spoilerCorps {
+  padding: 4px 6px 6px;
+}
+#o_attaquesLancees .o_attaquesEnTete .o_button {
+  padding: 1px 10px;
+  border: 2px solid rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+  color: #fff !important;
+  font-weight: bold;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+#o_attaquesLancees .o_attaquesEnTete .f_info {
+  background: linear-gradient(#2d6f7c, #1d4f59);
+}
+#o_attaquesLancees .o_attaquesEnTete .f_error {
+  background: linear-gradient(#b5523f, #8a3527);
+}
+#o_attaquesLancees .o_attaquesEnTete .o_button:disabled {
+  background: linear-gradient(#7d8f6a, #5e6e4d);
+  opacity: 1;
+}
+#o_attaquesLancees .o_attaquesLancees {
+  border-collapse: collapse;
+}
+#o_attaquesLancees .o_attaquesLancees thead th {
+  padding: 2px 6px;
+  background: #d8c194;
+  color: #4a3720;
+  text-align: left;
+}
+#o_attaquesLancees .o_attaquesLancees td {
+  padding: 2px 6px;
+  text-align: left;
+  border-top: 1px solid rgba(107, 68, 35, 0.15);
+}
+#o_attaquesLancees .o_attaquesLancees tbody tr {
+  background: #f7eed8;
+}
+#o_attaquesLancees .o_attaquesLancees tbody tr.ligne_paire {
+  background: #eee0bd;
+}
+#o_attaquesLancees td.o_attaqueActions .o_button {
+  border: 1px solid #b89a63;
+  border-radius: 3px;
+  background: #f3e4c1;
+  color: #4a3720;
+}
+#o_attaquesLancees td.o_attaqueActions .o_attaquePartager {
+  background: #d5e9ec;
+  border-color: #6d9aa3;
+  color: #1d4f59;
+}
+/* « Annuler » en noir gras (demande du mainteneur) */
+#o_attaquesLancees .o_attaqueAnnuler a,
+#o_attaquesLancees .o_chasseAnnuler a {
+  padding: 0;
+  border: 0;
+  color: #000 !important;
+  font-weight: bold;
+}
+#o_attaquesLancees .o_attaqueAnnuler a::before,
+#o_attaquesLancees .o_chasseAnnuler a::before {
+  content: "• ";
+}
+/* page Ennemies, affichage mobile du jeu : avec la colonne « Temps » de
+   l'extension, la liste défile dans sa largeur au lieu d'élargir la page */
+@media screen and (max-width: 41em) {
+  html:not(.o_originePage) #tabEnnemie {
+    display: block;
+    overflow-x: auto;
+    width: 0;
+    min-width: 100%;
+  }
+  html:not(.o_originePage) #tabEnnemie th,
+  html:not(.o_originePage) #tabEnnemie td {
+    white-space: nowrap;
+  }
+}
+/* page Ennemies : filtre de la liste sous l'encadré « Cibles » */
+#o_filtreEnnemisZone,
+#o_filtreEnnemis {
+  display: block !important;
+  float: none !important;
+  clear: both;
+  position: static !important;
+  height: auto !important;
+  min-height: 0 !important;
+  width: auto !important;
+}
+#o_filtreEnnemisZone {
+  margin-top: 6px;
+}
+#o_filtreEnnemis,
+#o_filtreEnnemis * {
+  text-align: left !important;
+}
+.o_ennemisPages {
+  margin: 6px 0 0;
+}
+.o_filtreEnnemisTous {
+  display: flex !important;
+  justify-content: flex-start !important;
+  align-items: center;
+  gap: 4px;
+  width: auto !important;
+  margin-top: 6px;
+  font-style: italic;
+  font-size: 0.9em;
+  cursor: pointer;
+}
+/* le style du jeu élargit les champs : la case garde sa taille, collée au texte */
+.o_filtreEnnemisTous input {
+  flex: 0 0 auto;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#o_filtreEnnemis input {
+  width: 14em;
+  max-width: 100%;
+}
+#o_filtreEnnemisCompte {
+  margin-left: 6px;
+}
+
+/* page Convois : lien vers le site de suivi sous le Récapitulatif */
+.o_convoisLienOuaf {
+  margin: 14px 0 2px;
+  text-align: center;
+  font-size: 0.85em;
+}
+.o_convoisLienOuaf a,
+.o_convoisLienOuaf a:visited {
+  color: var(--fzzz-secondaire);
+  font-style: italic;
+  opacity: 0.85;
+}
+/* site de suivi sans réponse : écrit en clair (pas d'info-bulle sur téléphone) */
+.o_convoisOuafPanne {
+  margin: 6px 0;
+  text-align: center;
+  font-weight: bold;
+  color: #b42318;
+}
+
+/* onglet « Synthèse » des « Outils pour Chasseur » (boite/Synthese.js) */
+.o_syntheseDates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+}
+.o_syntheseDates input[type="date"] {
+  max-width: 100%;
+}
+.o_synthese {
+  width: min(880px, calc(100vw - 60px));
+  max-width: 100%;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+/* boîte redimensionnée par le joueur : la synthèse en prend la largeur */
+.o_boiteRedimensionnee .o_synthese {
+  width: auto;
+}
+.o_syntheseTitre {
+  margin: 10px 0 6px;
+}
+/* rangées égales selon la largeur de la synthèse (pas de l'écran) : 2 par
+   ligne sur un téléphone, 4 (puis 3 centrées) en largeur moyenne, les 7
+   chiffres sur une ligne quand la boîte est large */
+.o_syntheseCartes {
+  --colonnes: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+@container (min-width: 520px) {
+  .o_syntheseCartes {
+    --colonnes: 4;
+  }
+}
+@container (min-width: 1100px) {
+  .o_syntheseChiffres {
+    --colonnes: 7;
+  }
+}
+.o_syntheseCarte {
+  flex: 0 0 calc((100% - (var(--colonnes) - 1) * 8px) / var(--colonnes));
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 5px;
+  padding: 6px 4px;
+  background: rgba(255, 255, 255, 0.25);
+}
+.o_syntheseCarte span {
+  display: block;
+  font-size: 0.85em;
+}
+.o_syntheseCarte b {
+  display: block;
+  font-size: 1.15em;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+/* armée : « avant → après » revient à la ligne après la flèche sur un téléphone */
+.o_syntheseArmee .o_syntheseCarte b {
+  white-space: normal;
+}
+.o_syntheseCarte small {
+  display: block;
+  font-size: 0.9em;
+  font-weight: bold;
+}
+.o_syntheseSousTitre {
+  margin: 0 0 4px;
+  font-size: 0.9em;
+  font-style: italic;
+}
+.o_syntheseGain b,
+.o_syntheseGain small {
+  color: #2e7d32;
+}
+.o_synthesePerte b,
+.o_synthesePerte small {
+  color: #b03a2e;
+}
+/* écart d'un chiffre à la moyenne des chasseurs : mieux en vert, moins bien en rouge */
+.o_syntheseEcartMieux {
+  color: #2e7d32;
+}
+.o_syntheseEcartMoinsBien {
+  color: #b03a2e;
+}
+/* tableau des chasseurs : défile dans sa largeur sur un téléphone */
+.o_syntheseTableau {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 6px 0 10px;
+}
+.o_syntheseComparaison {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.o_syntheseComparaison th,
+.o_syntheseComparaison td {
+  padding: 3px 6px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+.o_syntheseComparaison th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+.o_syntheseComparaison th:first-child,
+.o_syntheseComparaison td:first-child {
+  text-align: left;
+}
+.o_syntheseMoi td {
+  font-weight: bold;
+}
+.o_syntheseComparaison tfoot td {
+  font-style: italic;
+}
+/* récapitulatif : le total en gras, la date du retour à gauche comme le numéro */
+.o_syntheseRecap tfoot td {
+  font-style: normal;
+  font-weight: bold;
+}
+.o_syntheseRecap th:nth-child(2),
+.o_syntheseRecap td:nth-child(2) {
+  text-align: left;
+}
+/* graphiques l'un sous l'autre, sur toute la largeur */
+.o_syntheseGraphiques {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 6px 0;
+}
+.o_syntheseGraphique {
+  min-width: 0;
+}
+.o_syntheseTrace {
+  min-height: 260px;
+}
+.o_syntheseMesures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+.o_syntheseMesures .o_button {
+  padding: 2px 8px;
+  font-size: 0.9em;
+}
+.o_syntheseMesureActive {
+  font-weight: bold;
+  text-decoration: underline;
+}
+/* encart « S5 Pseudo » : temps avant que l'entrepôt soit plein (Entrepots),
+   aligné sur le nombre du jeu */
+.o_entrepotPlein {
+  padding: 0 0 2px 45px;
+  font-size: 0.9em;
+  line-height: 1.15;
+  text-align: left;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+/* plein dans moins de HEURES_ALERTE_PLEIN heures */
+.o_entrepotAlerte {
+  color: #ff4d4d;
+  opacity: 1;
+}
+/* page Ressources, bloc « Récoltes » : synthèse sous un séparateur fin, de la
+   largeur du texte du bloc, donc centré dans son cadre */
+.o_recolteSeparateur {
+  width: auto;
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px solid currentColor;
+  opacity: 0.4;
+}
+.o_recolteSynthese p {
+  margin: 0;
+  text-indent: 0;
+}
+.o_recolteSynthese p + p {
+  margin-top: 6px;
+  font-size: 0.9em;
+}
+/* un nombre ne se coupe pas à l'espace des milliers */
+.o_recolteSynthese strong {
+  white-space: nowrap;
+}
+
+/* vue « Stats membres » (page Membres, menu Alliance → Stats membres) : cases
+   du partage, mise en couleur et export sur des lignes compactes, à gauche ;
+   le tableau défile dans sa largeur sur un téléphone */
+.o_statsMembresReglages,
+.o_partageLigne {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 2px 12px;
+  margin: 4px 0;
+  text-align: left;
+}
+/* une case de partage ne se coupe pas */
+.o_partageCase {
+  white-space: nowrap;
+}
+.o_statsMembresTableau {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+/* cases séparées, comme le tableau de la page Membres, dont la ligne du
+   joueur est surlignée de la même façon */
+#o_statsMembresTable {
+  margin: 0 auto;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+/* marges et flèches de tri en em : elles rétrécissent avec la police, que
+   StatsMembres.ajusterTaille réduit quand le tableau dépasse du cadre */
+#o_statsMembresTable td,
+#o_statsMembresTable th {
+  padding: 0.15em 0.4em;
+  white-space: nowrap;
+  text-align: center;
+}
+/* flèches de tri de DataTables à droite du titre : la même marge à gauche
+   le garde centré sur sa colonne ; leur image (19 px), transparente sur son
+   quart droit, décalée vers le bord pour ne pas toucher un titre court */
+#o_statsMembresTable thead th {
+  padding-left: 1em;
+  padding-right: 1em;
+  background-size: 1.2em;
+  background-position: right -0.2em center;
+}
+/* information que le joueur ne partage pas : le rouge des cases du fichier */
+#o_statsMembres .o_statsNonPartage {
+  background-color: #f4cccc;
+  color: #a61b1b;
+}
+.o_statsLegende {
+  display: inline-block;
+  padding: 0 8px;
+}
+/* ligne du joueur : gras, fond clair et cadre ; ombres intérieures plutôt que
+   bordures, la largeur du tableau ne change pas ; une case mise en couleur ou
+   rouge garde sa couleur */
+#o_statsMembresTable tbody tr.o_statsMoi > td {
+  font-weight: bold;
+  box-shadow:
+    inset 0 2px #8b7440,
+    inset 0 -2px #8b7440;
+}
+#o_statsMembresTable tbody tr.o_statsMoi > td:first-child {
+  box-shadow:
+    inset 2px 0 #8b7440,
+    inset 0 2px #8b7440,
+    inset 0 -2px #8b7440;
+}
+#o_statsMembresTable tbody tr.o_statsMoi > td:last-child {
+  box-shadow:
+    inset -2px 0 #8b7440,
+    inset 0 2px #8b7440,
+    inset 0 -2px #8b7440;
+}
+#o_statsMembresTable tbody tr.o_statsMoi > td:not(.o_statsNonPartage) {
+  background-color: #fff8d6;
+}
+
+/* Multi-flood opti (menu Fourmilière) : vue de la page Ennemies, contenu du jeu caché */
+.o_mfoCache {
+  display: none !important;
+}
+#o_multiFlood {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#o_multiFlood .o_mfoTableau {
+  max-width: 100%;
+  overflow-x: auto;
+}
+#o_mfoForm,
+#o_mfoCibles {
+  margin: 8px auto 0;
+  border-collapse: collapse;
+}
+/* un seul tableau pour toutes les cibles : colonnes et cases des attaques
+   alignées ; chaque cible encadrée, un espace entre deux */
+#o_mfoCibles tbody.o_mfoCible {
+  border: 2px solid #8b7440;
+}
+#o_mfoCibles tbody.o_mfoEspace td {
+  height: 0.9em;
+  padding: 0;
+}
+/* tout centré, comme la page Flood TdC du Compte+ */
+#o_mfoForm td,
+#o_mfoForm th,
+#o_multiFlood .o_mfoCible td,
+#o_multiFlood .o_mfoCible th {
+  padding: 2px 6px;
+  white-space: nowrap;
+  text-align: center;
+}
+#o_mfoForm .left,
+#o_multiFlood .o_mfoCible .left {
+  text-align: left;
+}
+#o_mfoForm .right {
+  text-align: right;
+}
+/* titres sur deux lignes et marges serrées : la colonne « Prise » tient sur un téléphone */
+#o_multiFlood .o_mfoCible th {
+  white-space: normal;
+}
+#o_multiFlood .o_mfoCible td,
+#o_multiFlood .o_mfoCible th {
+  padding: 2px 4px;
+}
+#o_mfoForm input.o_mfoAttaquant,
+#o_mfoForm input.o_mfoCiblePseudo {
+  width: 8em;
+  box-sizing: border-box;
+}
+#o_mfoForm input.o_mfoChamp {
+  width: 5.5em;
+  text-align: right;
+}
+#o_multiFlood:not(.o_mfoOptions) .o_mfoOpt {
+  display: none;
+}
+#o_mfoAvertissement:empty {
+  display: none;
+}
+/* d'où partent les chiffres du tableau (TdC à l'impact) : passe à la ligne au
+   lieu d'élargir le tableau, malgré le nowrap des autres cellules */
+#o_multiFlood .o_mfoCible td.o_mfoNote {
+  white-space: normal;
+  font-style: italic;
+}
+/* unités gardées en bas de la vue, sous un trait fin continu */
+#o_multiFlood .o_mfoSeparateur {
+  margin: 14px 0 8px;
+  border: 0;
+  border-top: 1px solid currentColor;
+  opacity: 0.4;
+}
+#o_multiFlood .o_mfoExplication {
+  max-width: 700px;
+  margin: 0 auto;
+}
+#o_multiFlood .o_mfoChoixMethode {
+  display: inline-block;
+  margin-right: 1em;
+  white-space: nowrap;
+}
+#o_multiFlood .o_mfoCible td.o_mfoNombre {
+  white-space: normal;
+}
+
+/* Reine, Construction, Laboratoire : ce qu'il reste à faire pour débloquer une unité ou une ligne
+   (Deblocage.js) ; les nombres ne se coupent pas, les montants passent à la ligne entre eux */
+.o_deblocage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 8px;
+  align-items: baseline;
+  margin-top: 6px;
+  text-align: left;
+  cursor: help;
+}
+.o_deblocageTitre {
+  grid-row: span 2;
+  align-self: start;
+  padding: 0 5px;
+  border: 1px solid var(--fzzz-info);
+  border-radius: 3px;
+  color: var(--fzzz-info);
+  font-size: 0.85em;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.o_deblocageEtapes,
+.o_deblocageCout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.o_deblocageNom,
+.o_deblocageChiffre {
+  font-weight: bold;
+}
+.o_deblocageSous {
+  color: var(--fzzz-secondaire);
+}
+.o_deblocageMontant {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.o_deblocageMontant img {
+  width: auto;
+  height: 16px;
+}
+/* mise en page téléphone du jeu : le bloc passe de la description à une ligne pleine largeur */
+.o_deblocageTel {
+  display: none;
+}
+.o_deblocageTel > td {
+  /* fond des lignes du jeu (.ligneAmelioration, design7.css) */
+  background-color: #d7c384;
+  padding: 0 6px 8px;
+}
+.o_deblocageTel .o_deblocage {
+  margin-top: 0;
+}
+@media (max-width: 41em) {
+  .o_deblocageTel {
+    display: table-row;
+  }
+  .desciption_amelioration > .o_deblocage {
+    display: none;
+  }
+}
+.ui-tooltip.o_deblocageInfobulle {
+  max-width: min(92vw, 500px) !important;
+  pointer-events: none;
+}
+.o_deblocageInfobulle p {
+  margin: 0;
+}
+.o_deblocageInfobulle p + p {
+  margin-top: 0.4em;
+}
+/* Construction et Laboratoire : heure où les ressources suffiront, au survol du coût */
+.o_delaiRessources {
+  cursor: help;
+}
+/* les événements souris d'un toucher passent à la cellule : sinon elle est « quittée » et la bulle se ferme ;
+   largeur : les 500 px du jeu (.warning-tooltip, !important), moins sur un téléphone */
+.ui-tooltip.o_delaiInfobulle {
+  max-width: min(92vw, 500px) !important;
+  pointer-events: none;
+}
+.o_delaiInfobulle .o_delaiDetail,
+.o_delaiInfobulle .o_delaiNote {
+  margin-top: 0.3em;
+}
+.o_delaiInfobulle .o_delaiNote {
+  font-size: 0.9em;
+}
+.o_delaiInfobulle .o_delaiBloc + .o_delaiBloc {
+  margin-top: 0.4em;
+}
+/* ligne horloge du coût : un entrepôt trop petit, en rouge comme les prérequis manquants du jeu ;
+   largeur bornée : le texte passe à la ligne au lieu d'élargir la colonne du coût */
+.o_delaiRequis {
+  color: #c5130f;
+  max-width: 10em;
+}
+.o_delaiDuree {
+  white-space: nowrap;
+}
+/* sur le fond olive de l'info-bulle du jeu (#676b51) : clairs, en gras, pour rester lisibles */
+.o_delaiInfobulle .o_delaiPlus {
+  color: #b5f0a0;
+  font-weight: bold;
+}
+.o_delaiInfobulle .o_delaiMoins {
+  color: #ffab9f;
+  font-weight: bold;
+}
+
+/* Conseils sous « Bouclier Thoracique » et « Armes » du Laboratoire (méthode
+   d'Optizzz) : le dépliant de rentabilité de l'étable (.o_spoilerCadre), en <details> */
+.o_conseil > summary {
+  display: block;
+  list-style: none;
+}
+.o_conseil > summary::-webkit-details-marker {
+  display: none;
+}
+.o_conseil[open] > summary {
+  border-bottom: 1px solid #8b7440;
+}
+.o_conseilBarres {
+  display: grid;
+  gap: 0.35em;
+  margin: 0.4em 0 0.5em;
+}
+.o_conseilBarreTete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.8em;
+}
+.o_conseilValeur {
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.o_conseilPiste {
+  height: 0.5em;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+.o_conseilPiste > span {
+  display: block;
+  height: 100%;
+  background: var(--fzzz-info);
+}
+.o_conseilRecherche .o_conseilPiste > span {
+  background: var(--fzzz-succes);
+}
+.o_conseilDefile {
+  /* une cellule de tableau grandit jusqu'à son contenu : le tableau défile
+     dans la largeur du bloc au lieu d'élargir la page */
+  width: 0;
+  min-width: 100%;
+  overflow-x: auto;
+}
+.o_conseilTableau {
+  margin-top: 0.3em;
+  border-collapse: collapse;
+}
+.o_conseilTableau th,
+.o_conseilTableau td {
+  padding: 0.1em 0.5em;
+  text-align: right;
+  white-space: nowrap;
+}
+.o_conseilTableau th:first-child,
+.o_conseilTableau td:first-child {
+  text-align: left;
+}
+.o_conseilMeilleure td {
+  font-weight: bold;
+}
+.o_conseilNote {
+  color: var(--fzzz-secondaire);
+  font-size: var(--fzzz-petit);
+}
+.o_conseilChoix button {
+  margin-left: 0.4em;
+}
+.o_conseilChoix button[aria-pressed="true"] {
+  font-weight: bold;
+  outline: 2px solid var(--fzzz-succes);
+}
+/* tutoriel : cadre autour de l'élément expliqué, le reste de la page assombri ;
+   aucun clic intercepté, la page reste utilisable */
+#o_tutoCadre {
+  position: fixed;
+  display: none;
+  z-index: 99990;
+  box-sizing: border-box;
+  border: 3px solid #f0b429;
+  border-radius: 6px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+/* au-dessus des notifications (toasts.css) : sur téléphone, elles s'affichent en
+   bas de l'écran, sur le panneau du tutoriel et ses boutons */
+#o_tutoBulle {
+  position: fixed;
+  z-index: 100000001;
+  box-sizing: border-box;
+  width: min(380px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 10px 12px;
+  background: #fffbea;
+  color: #2f2410;
+  border: 2px solid #c8962c;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+}
+#o_tutoBulle.o_tutoPanneau {
+  left: 8px !important;
+  right: 8px;
+  width: auto;
+  max-height: 45vh;
+}
+#o_tutoBulle p {
+  margin: 0 0 6px;
+}
+#o_tutoBulle .o_tutoProgres {
+  font-size: 11px;
+  color: #7a6230;
+}
+#o_tutoBulle .o_tutoTitre {
+  font-weight: bold;
+  font-size: 14px;
+}
+#o_tutoBulle .o_tutoTexte {
+  margin-bottom: 8px;
+}
+#o_tutoBulle .o_tutoNote {
+  font-style: italic;
+  color: #8a4b08;
+}
+#o_tutoBulle .o_tutoNote.o_tutoBravo {
+  font-style: normal;
+  font-weight: bold;
+  color: #1e7b34;
+}
+#o_tutoBulle .o_tutoAutres,
+#o_tutoBulle .o_tutoBoutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+#o_tutoBulle .o_tutoQuitter {
+  margin-left: auto;
+}
+/* tuto obligatoire d'une mise à jour : une croix à toucher plusieurs fois au lieu de « Quitter » */
+#o_tutoBulle.o_tutoObligatoire .o_tutoProgres {
+  padding-right: 30px;
+}
+#o_tutoBulle .o_tutoCroix {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: #7a6230;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+#o_tutoBulle .o_tutoCroixNote {
+  font-size: 11px;
+  color: #7a6230;
+}
+#o_tutoMaj .o_tutoMajLigne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.o_tutoNotification {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#o_tutoParcours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Simulateur de combat : réplique du défenseur, sous le résultat du jeu et séparée de lui,
+ * à gauche même sous le rapport centré de la boîte Combat (le mainteneur, 14/12/2026) */
+.o_simuReplique {
+  text-align: left;
+  margin: 0.8em 0 0.4em;
+  padding-top: 0.5em;
+  border-top: 1px solid var(--fzzz-secondaire);
+}
+/* ses paliers de FdF, puis la réplique un peu plus bas */
+.o_simuReplique > [data-palier] + div:not([data-palier]) {
+  margin-top: 0.4em;
+}
+/* palier atteint en vert, ce qui manque en rouge (le mainteneur, 14/12/2026) */
+.o_simuReplique [data-etat="atteint"] {
+  color: var(--fzzz-succes);
+}
+.o_simuReplique [data-etat="manque"] {
+  color: var(--fzzz-erreur);
+}
