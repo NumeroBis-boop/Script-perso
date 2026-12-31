@@ -596,10 +596,15 @@ class CommerceFzzz {
    * @method remplirMateriaux
    * @param {Number} du montant restant à livrer
    * @param {Number|null} [trajet] temps de trajet vers le destinataire (s), null si inconnu
+   * @param {Number|null} [placeLibre] place libre en stock du destinataire (site de suivi), null si inconnue
    * @return {Promise<void>|undefined} la lecture d'avant la récolte, quand l'option la fait
    */
-  static remplirMateriaux(du, trajet = null) {
+  static remplirMateriaux(du, trajet = null, placeLibre = null) {
     if (!$("#input_nbMateriaux").length) return;
+    // la place libre en stock du destinataire (site de suivi) plafonne ce qu'on
+    // envoie : ne pas dépasser ce qu'il peut encore recevoir (mainteneur, 31/12/2026)
+    let demande = du;
+    if (placeLibre != null && placeLibre >= 0 && du > placeLibre) du = placeLibre;
     let total = Utils.ouvrieres,
       libres = total - Math.min(total, Utils.terrain || 0),
       avantRecolte = !!monProfil.parametre?.["convoisAvantRecolte"]?.valeur;
@@ -607,6 +612,8 @@ class CommerceFzzz {
     CommerceFzzz._remplissage = null;
     let trace = (CommerceFzzz._trace = TraceRecolte.debut({
       montant: du,
+      montantDemande: demande,
+      placeLibre,
       trajet,
       option: avantRecolte,
       comptePlus: !!Utils.comptePlus,
@@ -2044,7 +2051,13 @@ class CommerceFzzz {
     // joueur valide lui-même
     let preparer = (pseudo, montant = null) => {
       CommerceFzzz.remplirDestinataire(pseudo);
-      if (montant != null) CommerceFzzz.remplirMateriaux(montant, trajet(pseudo));
+      if (montant == null) return;
+      // place libre en stock du destinataire indiquée par le site : plafonne
+      // l'envoi (mainteneur, 31/12/2026). Réservé aux testeurs pour l'instant ;
+      // place inconnue (site non lu, membre sans valeur) : pas de plafond
+      let placeLibre =
+        Utils.estTesteur() && ouaf.places ? (ouaf.places.get(pseudo.toLowerCase()) ?? null) : null;
+      CommerceFzzz.remplirMateriaux(montant, trajet(pseudo), placeLibre);
     };
     $bloc.on("click", ".o_convoisMembreDestinataire", (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;

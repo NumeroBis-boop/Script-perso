@@ -782,6 +782,9 @@ const TUTORIELS = {
   majPlaceStock: {
     titre: "Site de suivi : place en stock et cadence",
     version: "1.197.0",
+    // réservé aux testeurs pour l'instant (chaque `si` commence par Utils.estTesteur) :
+    // un non-testeur qui le lance à la main est prévenu plutôt que de ne rien voir
+    testeurs: true,
     etapes: [
       {
         ...ETAPE_OUVRIR_PREFERENCES,
@@ -964,7 +967,16 @@ class Tutoriel {
       .on("click.o_tuto", ".o_tutoDemarrer", (e) => {
         e.preventDefault();
         Tutoriel._fermerNotification(e.currentTarget);
-        Tutoriel.demarrer(String($(e.currentTarget).data("parcours")));
+        let id = String($(e.currentTarget).data("parcours")),
+          p = TUTORIELS[id];
+        // tuto réservé aux testeurs lancé à la main par un non-testeur : sans ce
+        // message il ne verrait rien (toutes les étapes sautées par leur `si`)
+        if (p && p.testeurs && (typeof Utils == "undefined" || !Utils.estTesteur()))
+          return void $.toast({
+            ...TOAST_INFO,
+            text: "Ce tutoriel est réservé aux testeurs : ajoute ton pseudo à la ligne « Testeur » du sujet « Réglages de l'extension », puis « Relire les réglages ».",
+          });
+        Tutoriel.demarrer(id);
       })
       .on("click.o_tuto", ".o_tutoPlusTard", (e) => {
         e.preventDefault();
