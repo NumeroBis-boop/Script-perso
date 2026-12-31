@@ -740,6 +740,19 @@ class BoiteParametre extends Boite {
     let p = monProfil.parametre;
     p["sondeUnite"].valeurPossible = ["Première disponible", ...NOM_UNITE.slice(1)];
     p["uniteDepartFlood"].valeurPossible = NOM_UNITE.slice(1);
+    // « Délai entre deux attaques » : visible des seuls testeurs pour l'instant
+    // (mainteneur, 31/12/2026) ; 1 s pour tous les autres. Minimal : l'attaque
+    // suivante part dès la réponse de la précédente.
+    let delai = Utils.estTesteur()
+      ? this.section(
+          "Cadence des floods",
+          `<div class="o_ligneParam"><label for="o_delaiEntreAttaques">Délai entre deux attaques</label>` +
+            `<select id="o_delaiEntreAttaques"><option value="0">Minimal</option><option value="500">0,5 seconde</option><option value="1000">1 seconde</option></select></div>` +
+            this.aide(
+              "Temps entre deux attaques d'un même flood (Lanceur de Flood, Multi-flood opti, onglet Multi-flood de la boîte Combat). « Minimal » : l'attaque suivante part dès la réponse de la précédente. Réservé aux testeurs pour l'instant ; 1 seconde pour les autres joueurs.",
+            ),
+        )
+      : "";
     this._gardees = new UnitesGardees(
       "o_gardeesDefaut",
       () => {
@@ -770,6 +783,7 @@ class BoiteParametre extends Boite {
               "Les floods prennent d'abord toutes les unités choisies, puis celles qui les suivent dans l'ordre de l'armée (Jeune Soldate Naine, Soldate Naine, Naine d'Elite, Jeune Soldate…), et en dernier celles qui les précèdent. Par défaut, la Jeune Soldate Naine : l'ordre de l'armée. Vaut pour le Lanceur de Flood, le Multi-flood opti et l'onglet Multi-flood de la boîte Combat ; les unités gardées au flood restent à la maison quel que soit cet ordre.",
             ),
         )}
+        ${delai}
         ${this.section(
           "Unités gardées au flood <span class='o_aideParam'>(par défaut, modifiables à chaque attaque)</span>",
           this._gardees.html() +
@@ -784,6 +798,14 @@ class BoiteParametre extends Boite {
             p["sondeLieu"].getForm("Lieu de sonde"),
         )}
       </form>`);
+    if (delai)
+      $("#o_delaiEntreAttaques")
+        .val(String(Armee.delaiEntreAttaques()))
+        .on("change", function () {
+          try {
+            localStorage.setItem("fzzz_delaiEntreAttaques", String($(this).val()));
+          } catch (e) {}
+        });
     return this;
   }
   /**

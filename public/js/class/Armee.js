@@ -1064,6 +1064,25 @@ class Armee {
     return champs;
   }
   /**
+   * Délai (ms) entre deux attaques d'un même flood (Lanceur de Flood, Multi-flood
+   * opti, onglet Multi-flood de la boîte Combat). 1 s pour tout le monde ; les
+   * testeurs choisissent Minimal (0, la suivante part dès la réponse de la
+   * précédente), 0,5 s ou 1 s dans Préférences → Attaque (mainteneur, 31/12/2026).
+   *
+   * @static
+   * @method delaiEntreAttaques
+   * @return {Number} 0, 500 ou 1000
+   */
+  static delaiEntreAttaques() {
+    try {
+      if (typeof Utils == "undefined" || !Utils.estTesteur()) return 1000;
+      let ms = parseInt(localStorage.getItem("fzzz_delaiEntreAttaques") || "");
+      return [0, 500, 1000].includes(ms) ? ms : 1000;
+    } catch (e) {
+      return 1000;
+    }
+  }
+  /**
    * Envoie un flood.
    *
    * @private
@@ -1087,13 +1106,19 @@ class Armee {
         Object.assign(donnees, Armee.champsAttaque(this._repartition[indice]));
         // Requete
         $.post(location.origin + "/ennemie.php?Attaquer=" + idCible, donnees, (data) => {
-          let res = Utils.parseHtml(data).find("center:last").text();
-          $("#o_simulationFlood tr:eq(" + (indice + 2) + ")").addClass(
-            res.indexOf("Vos troupes sont en marche") == -1 ? "red" : "green",
-          );
+          let res = Utils.parseHtml(data).find("center:last").text(),
+            refusee = res.indexOf("Vos troupes sont en marche") == -1;
+          $("#o_simulationFlood tr:eq(" + (indice + 2) + ")").addClass(refusee ? "red" : "green");
+          // attaque refusée par le jeu : notée dans le journal de débug
+          if (refusee && typeof Journal != "undefined")
+            Journal.info(
+              "Lanceur de Flood",
+              `attaque ${indice + 1} refusée par le jeu`,
+              res.slice(0, 200),
+            );
           // capture de l'attaque confirmée pour le récapitulatif par cible
           // (lieu toujours le terrain : le flood envoie lieu=1)
-          if (res.indexOf("Vos troupes sont en marche") != -1 && AttaqueLancee.contexteFlood) {
+          if (!refusee && AttaqueLancee.contexteFlood) {
             let unite = {};
             this._repartition[indice].forEach((nb, ind) => {
               if (nb) unite[NOM_UNITE[ind + 1]] = nb;
@@ -1109,18 +1134,29 @@ class Armee {
               },
             );
           }
-          setTimeout(() => {
-            this.envoyerFlood(idCible, ++indice, securite);
-          }, 1000);
-        }).fail(() => {
-          // pas de réponse (réseau, jeu occupé) : on s'arrête, sans renvoyer
+          // délai avant l'attaque suivante : Minimal (0) enchaîne dès cette réponse
+          let delai = Armee.delaiEntreAttaques();
+          if (delai) setTimeout(() => this.envoyerFlood(idCible, ++indice, securite), delai);
+          else this.envoyerFlood(idCible, ++indice, securite);
+        }).fail((xhr) => {
+          // pas de réponse (réseau, jeu occupé, 429) : on s'arrête, sans renvoyer
           // une attaque peut-être déjà partie
+          let statut = (xhr && xhr.status) || 0,
+            trop = statut == 429;
           $("#o_simulationFlood tr:eq(" + (indice + 2) + ")").addClass("red");
           $("#o_lanceFlood").text("Flood interrompu");
+          if (typeof Journal != "undefined")
+            Journal.erreur(
+              "Lanceur de Flood",
+              `attaque ${indice + 1} refusée (${trop ? "trop de requêtes" : "le jeu n'a pas répondu"})`,
+              "HTTP " + statut,
+            );
           $.toast({
             ...TOAST_ERROR,
             hideAfter: false,
-            text: `Flood interrompu à l'attaque ${indice + 1} : le jeu n'a pas répondu. Vérifie tes attaques en cours avant de relancer.`,
+            text: trop
+              ? `Flood interrompu à l'attaque ${indice + 1} : le jeu refuse trop de requêtes. Attends un moment avant de relancer.`
+              : `Flood interrompu à l'attaque ${indice + 1} : le jeu n'a pas répondu. Vérifie tes attaques en cours avant de relancer.`,
           });
         });
       } else // on passe à l'attaque suivante

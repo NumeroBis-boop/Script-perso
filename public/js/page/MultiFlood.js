@@ -25,8 +25,6 @@ const ARRONDIS_MULTI_FLOOD = [
 ];
 // minute d'impact suivie sans requête : le plan est refait quand elle change
 const MS_SUIVI_MULTI_FLOOD = 15000;
-// entre deux envois, comme le Lanceur de Flood
-const MS_ENTRE_ATTAQUES = 1000;
 // numéros des attaques de ce multi-flood dans la simulation des partages : elles
 // partent après celles du jeu, plus anciennes, et passent donc après elles à minute égale
 const NUMERO_ATTAQUES_MULTI_FLOOD = 1e15;
@@ -1550,7 +1548,9 @@ class MultiFlood {
    * @return {Promise<Boolean>} partie (le jeu dit « Vos troupes sont en marche »)
    */
   static _envoyer(c, pseudoCible, securite, repartition, a, partager, attendre) {
-    return (attendre ? MultiFlood.pause(MS_ENTRE_ATTAQUES) : Promise.resolve())
+    // délai entre deux attaques : Minimal (0) enchaîne dès la réponse précédente
+    let delai = Armee.delaiEntreAttaques();
+    return (attendre && delai ? MultiFlood.pause(delai) : Promise.resolve())
       .then(() =>
         Promise.resolve(
           $.post(`${location.origin}/ennemie.php?Attaquer=${c.id}`, {
@@ -1560,8 +1560,15 @@ class MultiFlood {
             pseudoCible,
             ...Armee.champsAttaque(repartition),
           }),
-        ).catch(() => {
+        ).catch((xhr) => {
+          // pas de réponse (réseau, jeu occupé, 429) : attaque refusée, notée
           MultiFlood._marquer(c.pseudo, [a], false);
+          let statut = (xhr && xhr.status) || 0;
+          Journal.erreur(
+            "Multi-flood opti",
+            `${c.pseudo}, attaque ${a.i + 1} refusée (${statut == 429 ? "trop de requêtes" : "le jeu n'a pas répondu"})`,
+            "HTTP " + statut,
+          );
           throw new Error(`le jeu n'a pas répondu (${c.pseudo}, attaque ${a.i + 1})`);
         }),
       )

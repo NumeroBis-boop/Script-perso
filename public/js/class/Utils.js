@@ -471,6 +471,23 @@ class Utils {
     } catch (e) {}
   }
   /**
+   * Le joueur connecté reçoit-il les fonctions encore en test (ligne « Testeur »
+   * des réglages de l'alliance, dernière lecture gardée) ? Faux sans pseudo,
+   * sans lecture ou avec « Sans config alliance ».
+   *
+   * @static
+   * @method estTesteur
+   * @return {Boolean}
+   */
+  static estTesteur() {
+    return (
+      typeof monProfil != "undefined" &&
+      !!monProfil &&
+      !!monProfil.pseudo &&
+      ReglagesAlliance.estTesteur(monProfil.pseudo)
+    );
+  }
+  /**
    * Renvoie si le joueur à du compte plus.
    *
    * @static

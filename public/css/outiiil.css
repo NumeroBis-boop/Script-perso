@@ -4641,3 +4641,43 @@ html:not(.o_desactivee):not(.o_originePage)
 .o_simuReplique [data-etat="manque"] {
   color: var(--fzzz-erreur);
 }
+
+/* Message central temporaire : place libre en stock tombée à 0 (mainteneur, 31/12/2026).
+ * Au milieu de l'écran pour être sûr d'être vu, croix de 44 px au doigt, disparaît seul
+ * après 15 s. z-index sous le tutoriel (100000001) mais au-dessus de l'horloge et des boîtes */
+#o_messagePlaceVidee {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100000000;
+  box-sizing: border-box;
+  width: min(92vw, 460px);
+  padding: 20px 24px;
+  background: #fffbea;
+  color: #2f2410;
+  border: 2px solid var(--fzzz-erreur);
+  border-radius: 8px;
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.4);
+  font-size: 1.05em;
+  line-height: 1.4;
+  text-align: left;
+}
+#o_messagePlaceVidee .o_messageCentralTitre {
+  font-weight: bold;
+  margin: 0 40px 8px 0; /* laisse la place à la croix */
+}
+#o_messagePlaceVidee .o_messageCentralCroix {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #2f2410;
+  font-size: 1.6em;
+  line-height: 1;
+  cursor: pointer;
+}

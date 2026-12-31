@@ -2201,13 +2201,43 @@ class CommerceFzzz {
             return ok;
           });
       },
+      // message une fois par passage à 0 : le joueur passe en « ne veut pas de convois »
+      // (coché par le site, règle DonLapatte du 21/12, ou par l'extension) et pense
+      // rarement à décocher ensuite ; exception voulue à la règle du 21/11 (1.149.1) sur
+      // les notifications des convois. Réservé aux testeurs pour l'instant (1.197.0) :
+      // les autres joueurs ne voient rien (comportement de la 1.196.1). Au milieu de
+      // l'écran plutôt qu'en coin (mainteneur, 31/12/2026, pour être sûr qu'il le voie),
+      // croix de 44 px au doigt, disparaît seul après 15 s s'il n'a pas été fermé.
+      prevenirPlaceVidee = () => {
+        if (!Utils.estTesteur()) return;
+        if (document.getElementById("o_messagePlaceVidee")) return; // une seule à la fois
+        let minuterie,
+          fermer = () => {
+            clearTimeout(minuterie);
+            $message.remove();
+          },
+          $message = $(
+            `<div id='o_messagePlaceVidee' role='alert'><button type='button' class='o_messageCentralCroix' title='Fermer' aria-label='Fermer'>×</button><div class='o_messageCentralTitre'>Site de suivi des convois</div><div class='o_messageCentralTexte'>Ta place libre en stock est tombée à 0 : ton compte est passé en « Je ne souhaite pas recevoir de convois », tes camarades ne te livrent plus. Décoche la case dans le Récapitulatif quand tu as de nouveau de la place en stock.</div></div>`,
+          );
+        $message.find(".o_messageCentralCroix").on("click", fermer);
+        minuterie = setTimeout(fermer, 15000);
+        $("body").append($message);
+      },
       // règle du mainteneur (21/12/2026) : ma place libre passée d'un montant à 0, je ne
       // veux plus de convois ; vue à l'ouverture (convois reçus déduits par le site) ou
       // après « Retirer ». Notée une fois la case écrite : un échec réessaie à l'ouverture.
       placeVue = (/** @type {Number} */ place) => {
-        if (!ProfilConvois.placeVidee(place) || $moi.prop("checked"))
+        if (!ProfilConvois.placeVidee(place)) return ProfilConvois.noterPlace(place);
+        // déjà cochée (par le site) : juste prévenir ; sinon l'extension coche sur le site
+        if ($moi.prop("checked")) {
+          prevenirPlaceVidee();
           return ProfilConvois.noterPlace(place);
-        ecrireMoi(true, true).then((ok) => ok && ProfilConvois.noterPlace(place));
+        }
+        ecrireMoi(true, true).then((ok) => {
+          if (!ok) return;
+          prevenirPlaceVidee();
+          ProfilConvois.noterPlace(place);
+        });
       };
     $moi.on("change", () => ecrireMoi($moi.prop("checked")));
     // ma demande d'avance sur le site : lue avec les autres, publiée ou retirée au clic
@@ -2433,9 +2463,17 @@ class CommerceFzzz {
               connexion: mesurer("Connexion", OuafSuivi.connecter()),
               mes: mesurer("Mes convois", OuafSuivi.mesConvois()),
               avances: mesurer("Avances", OuafSuivi.lireAvances()),
-              // un choix ne change pas avec un convoi : lus une fois, à l'ouverture
+              // mon profil ne change pas avec un convoi : lu une fois, à l'ouverture
               moi: premiere ? mesurer("Mon profil", ProfilConvois.indications()) : null,
-              soldes: premiere && refusSignale ? mesurer("Soldes", OuafSuivi.lireSoldes()) : null,
+              // Soldes relus à chaque convoi (quand une marque est cochée) : une livraison
+              // vide la place d'un membre, que le site passe alors en « ne veut pas de
+              // convois » (DonLapatte, 21/12 ; la place reçue est déduite, règle du 16/12).
+              // Réservé aux testeurs pour l'instant (1.197.0) : les autres ne lisent Soldes
+              // qu'à l'ouverture, comme en 1.196.1.
+              soldes:
+                refusSignale && (Utils.estTesteur() || premiere)
+                  ? mesurer("Soldes", OuafSuivi.lireSoldes())
+                  : null,
             },
             cles = Object.keys(lectures).filter((k) => lectures[k]),
             attente = () =>
@@ -2448,16 +2486,6 @@ class CommerceFzzz {
           return Promise.all(cles.map((k) => lectures[k])).then((resultats) => {
             let r = Object.fromEntries(cles.map((k, i) => [k, resultats[i]])),
               aJour = numero == derniere;
-            if (r.soldes) {
-              // soldes pas encore calculés sur le site : « Mes convois » seul
-              if (r.soldes.ok) ouaf.soldes = r.soldes.v.size ? r.soldes.v : null;
-              else
-                Journal.info(
-                  "Convois",
-                  "page Soldes du site non lue : choix « ne veut pas de convois » d'après « Mes convois »",
-                  r.soldes.e && r.soldes.e.message,
-                );
-            }
             if (r.moi) {
               if (r.moi.ok) {
                 cocherMoi(r.moi.v.sansReception);
@@ -2476,6 +2504,16 @@ class CommerceFzzz {
             }
             // une lecture plus récente est partie (convoi enregistré entre-temps) : elle l'emporte
             if (aJour) {
+              if (r.soldes) {
+                // soldes pas encore calculés sur le site : « Mes convois » seul
+                if (r.soldes.ok) ouaf.soldes = r.soldes.v.size ? r.soldes.v : null;
+                else
+                  Journal.info(
+                    "Convois",
+                    "page Soldes du site non lue : choix « ne veut pas de convois » d'après « Mes convois »",
+                    r.soldes.e && r.soldes.e.message,
+                  );
+              }
               if (r.avances.ok) {
                 ouaf.avances = r.avances.v.demandes;
                 ouaf.places = r.avances.v.places;

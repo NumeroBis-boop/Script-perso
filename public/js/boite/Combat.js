@@ -1466,6 +1466,13 @@ class BoiteCombat extends Boite {
       let txt = Utils.parseHtml(data).find("center:last").text(),
         ok = txt.indexOf("Vos troupes sont en marche") !== -1;
       this._mfMarquerAttaque(cible.pseudo, i, ok);
+      // attaque refusée par le jeu : notée dans le journal de débug
+      if (!ok && typeof Journal != "undefined")
+        Journal.info(
+          "Multi-flood",
+          `${cible.pseudo}, attaque ${i + 1} refusée par le jeu`,
+          txt.trim().slice(0, 200),
+        );
       // capture pour le récapitulatif par cible et le compte des troupes
       // dehors (lieu toujours le terrain : le payload envoie lieu=1)
       if (ok) {
@@ -1479,17 +1486,31 @@ class BoiteCombat extends Boite {
           partager: this._mfPartager,
         });
       }
-      setTimeout(
-        () => this._mfEnvoyerAttaqueSuivante(cible, securite, indices, k + 1, onComplete),
-        1000,
-      );
-    }).fail(() => {
-      // pas de réponse (réseau, jeu occupé) : séquence arrêtée, sans renvoi
+      // délai avant l'attaque suivante : Minimal (0) enchaîne dès cette réponse
+      let delai = Armee.delaiEntreAttaques();
+      if (delai)
+        setTimeout(
+          () => this._mfEnvoyerAttaqueSuivante(cible, securite, indices, k + 1, onComplete),
+          delai,
+        );
+      else this._mfEnvoyerAttaqueSuivante(cible, securite, indices, k + 1, onComplete);
+    }).fail((xhr) => {
+      // pas de réponse (réseau, jeu occupé, 429) : séquence arrêtée, sans renvoi
       this._mfMarquerAttaque(cible.pseudo, i, false);
+      let statut = (xhr && xhr.status) || 0,
+        trop = statut == 429;
+      if (typeof Journal != "undefined")
+        Journal.erreur(
+          "Multi-flood",
+          `${cible.pseudo}, attaque ${i + 1} refusée (${trop ? "trop de requêtes" : "le jeu n'a pas répondu"})`,
+          "HTTP " + statut,
+        );
       $.toast({
         ...TOAST_ERROR,
         hideAfter: false,
-        text: `Multi-flood interrompu sur ${cible.pseudo} : le jeu n'a pas répondu. Vérifie tes attaques en cours avant de relancer.`,
+        text: trop
+          ? `Multi-flood interrompu sur ${cible.pseudo} : le jeu refuse trop de requêtes. Attends un moment avant de relancer.`
+          : `Multi-flood interrompu sur ${cible.pseudo} : le jeu n'a pas répondu. Vérifie tes attaques en cours avant de relancer.`,
       });
       $("#o_mfLancer").text("Lancer ces attaques");
     });

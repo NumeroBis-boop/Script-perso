@@ -20,6 +20,15 @@ const CLE_CHASSE_CONSEILLEE = "fzzz_reglageChasseConseille";
 const PERTES_CONSEILLEES = 40;
 
 /**
+ * « Minimal » devient l'intervalle par défaut entre deux chasses pour les
+ * testeurs seulement (1.197.0, mainteneur 31/12/2026 ; les autres joueurs
+ * gardent « 2 s »). Les réglages étant enregistrés ensemble, un « 2 s » gardé
+ * sans avoir été choisi passe une fois par navigateur à Minimal, quand le
+ * joueur est testeur (comme la méthode Dégressive) ; un choix fait ensuite reste.
+ */
+const CLE_INTERVALLE_MINIMAL = "fzzz_intervalleChasseMinimal";
+
+/**
  * Info-bulle de l'XP prévue (SimulationChasse.tauxXp), dans un attribut entre
  * guillemets doubles.
  */
@@ -167,6 +176,7 @@ class LanceurChasse {
    */
   static reglages() {
     LanceurChasse.conseiller();
+    LanceurChasse.defautIntervalleMinimal();
     let r = {};
     try {
       r = JSON.parse(localStorage.getItem(CLE_LANCEUR_CHASSE)) || {};
@@ -180,7 +190,13 @@ class LanceurChasse {
       },
       ratio: r.ratio >= 1 ? r.ratio : 9,
       budget: r.budget > 0 ? r.budget : 30,
-      intervalle: [0, 1, 2, 30, 60, 120].includes(r.intervalle) ? r.intervalle : 2,
+      // « Minimal » (0) par défaut pour les testeurs seulement (1.197.0) ; les
+      // autres joueurs gardent « 2 s » (1.196.1)
+      intervalle: [0, 1, 2, 30, 60, 120].includes(r.intervalle)
+        ? r.intervalle
+        : Utils.estTesteur()
+          ? 0
+          : 2,
       marge: r.marge >= 0 ? r.marge : SimulationChasse.FACTEUR_SECURITE,
       reequilibrer: r.reequilibrer == null ? true : !!r.reequilibrer,
       jsn: r.jsn > 0 ? r.jsn : 0,
@@ -205,6 +221,29 @@ class LanceurChasse {
       localStorage.setItem(CLE_CHASSE_CONSEILLEE, "1");
     } catch (e) {
       /* stockage indisponible ou réglages illisibles : rien n'est posé */
+    }
+  }
+  /**
+   * Passe une fois par navigateur un intervalle « 2 s » gardé à « Minimal »
+   * (mainteneur, 31/12/2026). Un intervalle absent prend le nouveau défaut
+   * (Minimal) de lui-même ; un choix fait ensuite reste.
+   *
+   * @static
+   * @method defautIntervalleMinimal
+   */
+  static defautIntervalleMinimal() {
+    // réservé aux testeurs (1.197.0) : les autres joueurs gardent « 2 s »
+    if (!Utils.estTesteur()) return;
+    try {
+      if (localStorage.getItem(CLE_INTERVALLE_MINIMAL)) return;
+      let r = JSON.parse(localStorage.getItem(CLE_LANCEUR_CHASSE) || "null") || {};
+      if (r.intervalle === 2) {
+        r.intervalle = 0;
+        localStorage.setItem(CLE_LANCEUR_CHASSE, JSON.stringify(r));
+      }
+      localStorage.setItem(CLE_INTERVALLE_MINIMAL, "1");
+    } catch (e) {
+      /* stockage indisponible ou réglages illisibles : rien n'est migré */
     }
   }
   set reglagesLanceur(r) {

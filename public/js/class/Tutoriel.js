@@ -774,6 +774,78 @@ const TUTORIELS = {
       },
     ],
   },
+  // tuto de la 1.197.0, réservé aux testeurs pour l'instant (mainteneur, 31/12/2026) :
+  // chaque étape a un `si` qui commence par Utils.estTesteur(), donc le parcours se
+  // termine sans rien afficher pour les autres joueurs. Non obligatoire : « Quitter »
+  // (un clic) le ferme. Les étapes du mot de passe ne s'affichent que s'il manque ou
+  // a été refusé (motDePasseARegler) ; elles reprennent celles de majMotDePasse.
+  majPlaceStock: {
+    titre: "Site de suivi : place en stock et cadence",
+    version: "1.197.0",
+    etapes: [
+      {
+        ...ETAPE_OUVRIR_PREFERENCES,
+        si: () => Utils.estTesteur() && Tutoriel.siteConvois() && Tutoriel.motDePasseARegler(),
+      },
+      {
+        titre: "Onglet Convois",
+        si: () => Utils.estTesteur() && Tutoriel.siteConvois() && Tutoriel.motDePasseARegler(),
+        cible: "a[href='#o_tabsParametreConvois']",
+        absent: PREFERENCES_FERMEES,
+        texte: "Touche l'onglet <b>Convois</b> des Préférences.",
+        fait: () => $("#o_tabsParametreConvois").is(":visible"),
+        bravo: "Onglet Convois ouvert.",
+      },
+      {
+        titre: "Accepte le site",
+        si: () => Utils.estTesteur() && OuafSuivi.siteAccepte().then((ok) => !ok),
+        prefs: "Convois",
+        cible: "#o_siteConvoisAccepter",
+        texte: "Touche <b>Accepter ce site</b> : c'est le site de suivi des convois de l'alliance.",
+        fait: () => $("#o_siteConvoisEtat .green").length > 0,
+        bravo: "Site accepté.",
+      },
+      {
+        titre: "Ton mot de passe",
+        si: () => Utils.estTesteur() && Tutoriel.siteConvois() && Tutoriel.motDePasseARegler(),
+        prefs: "Convois",
+        cible: "#o_ouafCode",
+        proche: ".o_reglage",
+        texte:
+          "Tape ton mot de passe du site, puis <b>Enregistrer</b>. Il sert à lire et écrire ta place libre en stock.",
+        fait: () =>
+          Tutoriel.geste("input", "#o_ouafCode") &&
+          Tutoriel.geste("click", "#o_ouafCodeEnregistrer") &&
+          $("#o_ouafCodeEtat .green").length > 0,
+        bravo: "Mot de passe enregistré.",
+      },
+      {
+        titre: "Ta place libre en stock",
+        page: "convois",
+        si: () => Utils.estTesteur() && Tutoriel.siteConvois(),
+        cible: ".o_convoisPlace",
+        texte:
+          "Dans le Récapitulatif, indique ta <b>place libre en stock</b> : les autres savent ce que tu peux encore recevoir.",
+      },
+      {
+        titre: "Place à 0",
+        page: "convois",
+        si: () => Utils.estTesteur() && Tutoriel.siteConvois(),
+        cible: "#o_convoisSansReceptionMoi",
+        proche: ".o_convoisMoi",
+        texte:
+          "Quand ta place tombe à 0, l'extension coche <b>Je ne souhaite pas recevoir de convois</b> et te prévient au milieu de l'écran.",
+      },
+      {
+        titre: "Statut des autres",
+        page: "convois",
+        si: () => Utils.estTesteur() && Tutoriel.siteConvois(),
+        cible: ["#o_convoisMembres .o_convoisStatutTete", "#o_convoisMembres"],
+        texte:
+          "Le statut de chaque membre est relu après chaque convoi envoyé : plus besoin de recharger la page Convois.",
+      },
+    ],
+  },
 };
 
 /** Parcours conseillé pour chaque rôle de ROLES. */
@@ -1827,6 +1899,20 @@ class Tutoriel {
    */
   static siteConvois() {
     return typeof OuafSuivi != "undefined" && !!OuafSuivi.site();
+  }
+  /**
+   * Le mot de passe du site est-il à (re)mettre : aucun n'est enregistré, ou
+   * le site l'a refusé à la dernière mise à jour du profil (tuto 1.197.0).
+   *
+   * @static
+   * @method motDePasseARegler
+   * @return {Promise<Boolean>}
+   */
+  static motDePasseARegler() {
+    if (typeof OuafSuivi == "undefined") return Promise.resolve(false);
+    return OuafSuivi.codeEnregistre().then(
+      (code) => !code || (typeof ProfilConvois != "undefined" && ProfilConvois.motDePasseRefuse()),
+    );
   }
   /**
    * Vue « Stats membres » et partage de ses données : joueur d'une alliance,

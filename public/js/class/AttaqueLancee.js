@@ -446,18 +446,33 @@ class AttaqueLancee {
   static partagerMarquees() {
     // déjà lancé sur cette page (reprise au chargement et liste des attaques)
     if (AttaqueLancee.partageEnCours) return AttaqueLancee.partageEnCours;
-    let marquees = AttaqueLancee.charger().filter((a) => a.partager && a.id);
-    if (!marquees.length) return Promise.resolve();
-    // la marque n'est retirée qu'une fois le flood présent dans le forum : un
-    // partage interrompu (page quittée, forum injoignable) est refait plus tard
-    return (AttaqueLancee.partageEnCours = PartageChasses.partagerFloods(marquees, null)
+    let retirerMarques = () => {
+      let partages = PartageChasses.floodsPartages(),
+        liste = AttaqueLancee.charger();
+      liste.forEach((a) => {
+        if (a.partager && partages[a.id]) delete a.partager;
+      });
+      AttaqueLancee.sauvegarder(liste);
+    };
+    if (!Utils.estTesteur()) {
+      // 1.196.1 : partage immédiat ; le replacement de l'armée (laisserPasser,
+      // page Armée) l'attend. La marque « à partager » n'est retirée qu'une fois
+      // le flood présent dans le forum, donc un partage interrompu est refait
+      // plus tard (PartageChasses.reprendre).
+      let marquees = AttaqueLancee.charger().filter((a) => a.partager && a.id);
+      if (!marquees.length) return Promise.resolve();
+      return (AttaqueLancee.partageEnCours = PartageChasses.partagerFloods(marquees, null)
+        .then(retirerMarques)
+        .finally(() => (AttaqueLancee.partageEnCours = null)));
+    }
+    // testeur (1.197.0, mainteneur 31/12/2026) : le partage attend la fin d'un
+    // replacement de l'armée en cours, aucune requête du partage ne part avant
+    // lui. Même reprise de la marque « à partager » en cas d'interruption.
+    return (AttaqueLancee.partageEnCours = AttaqueLancee.apresReplacement()
       .then(() => {
-        let partages = PartageChasses.floodsPartages(),
-          liste = AttaqueLancee.charger();
-        liste.forEach((a) => {
-          if (a.partager && partages[a.id]) delete a.partager;
-        });
-        AttaqueLancee.sauvegarder(liste);
+        let marquees = AttaqueLancee.charger().filter((a) => a.partager && a.id);
+        if (!marquees.length) return;
+        return PartageChasses.partagerFloods(marquees, null).then(retirerMarques);
       })
       .finally(() => (AttaqueLancee.partageEnCours = null)));
   }

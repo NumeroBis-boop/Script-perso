@@ -6,8 +6,10 @@
  * nombre total d'ouvrières.
  **********************************************************************/
 
-// par pseudo : jour, fait, essais, essai, raison, prevenu (jour du dernier
-// avertissement), envoi {instant, site, ecrit, puceron, champignonniere, ouvrieres}
+// par pseudo : jour, fait, essais, essai, raison, cause (nom de l'échec de la
+// dernière connexion : "refuse", "identite"…, "" quand ça a marché), prevenu
+// (jour du dernier avertissement), envoi {instant, site, ecrit, puceron,
+// champignonniere, ouvrieres}
 const CLE_PROFIL_CONVOIS = "fzzz_profilConvois";
 // par pseudo : ma place libre en stock lue ou écrite à la page Convois
 const CLE_PLACE_STOCK_VUE = "fzzz_placeStockVue";
@@ -61,6 +63,17 @@ class ProfilConvois {
   static etat() {
     let e = Utils.lireStockage(CLE_PROFIL_CONVOIS)[ProfilConvois._pseudo()];
     return e && typeof e == "object" ? e : {};
+  }
+  /**
+   * Le site a-t-il refusé le mot de passe à la dernière mise à jour du profil
+   * (faite à chaque page, la page Convois comprise) ? Sert au tuto 1.197.0.
+   *
+   * @static
+   * @method motDePasseRefuse
+   * @return {Boolean}
+   */
+  static motDePasseRefuse() {
+    return ProfilConvois.etat().cause === "refuse";
   }
   /**
    * @private
@@ -167,7 +180,7 @@ class ProfilConvois {
           return "à régler";
         }
         // noté avant les lectures : une page quittée en route ne relance pas tout à la suivante
-        etat = { ...etat, essais: (etat.essais || 0) + 1, essai: instant, raison: "" };
+        etat = { ...etat, essais: (etat.essais || 0) + 1, essai: instant, raison: "", cause: "" };
         ProfilConvois._garder(etat);
         // le site d'abord : injoignable ou mot de passe refusé, aucune page du jeu n'est lue pour rien
         return ProfilConvois.lireProfil()
@@ -201,7 +214,7 @@ class ProfilConvois {
               "profil du site non mis à jour",
               raison,
             );
-            etat = { ...etat, raison };
+            etat = { ...etat, raison, cause: (e && e.name) || "erreur" };
             // session non gardée par ce navigateur : un nouvel essai dans l'heure n'y changerait rien
             if (e && e.name == "session") etat.essais = SUIVI_ESSAIS_PAR_JOUR;
             if (e && (e.name == "refuse" || e.name == "identite"))

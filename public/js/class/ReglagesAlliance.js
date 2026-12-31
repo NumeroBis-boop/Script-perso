@@ -30,6 +30,10 @@ const REGLAGES_ALLIANCE = {
   // une ligne « Pseudo : TdP, CdF… » par joueur (ce que les autres membres voient de lui)
   responsableStats: { nom: "Responsable des stats membres", type: "liste" },
   autorisations: { nom: "Autorisation de partage", type: "autorisations" },
+  // joueurs qui reçoivent une fonction encore en test (mainteneur, 31/12/2026),
+  // écrits aussi sous un titre « ===== TESTEUR ===== » ; les autres gardent le
+  // comportement précédent de la fonction
+  testeurs: { nom: "Testeur", type: "liste" },
 };
 // joueurs de ce navigateur désactivés par la liste, dans le localStorage du jeu
 // (propre au serveur) : {pseudo en minuscules: {alliance, le}} ; lu aussi par bootstrap.js
@@ -67,7 +71,7 @@ class ReglagesAlliance {
   /**
    * @static
    * @method vides
-   * @return {{siteConvois: String, feuilleRc: String, autorisesRc: Array<String>, feuilleStats: String, chefs: Array<String>, chasseurs: Array<String>, greniers: Array<String>, passeurs: Array<String>, journal: Array<String>, convoiEssai: Array<String>, desactives: Array<String>, responsableStats: Array<String>, autorisations: Record<String, {pseudo: String, colonnes: Array<String>}>, lignes: Array<String>, fichiers: Array<String>}}
+   * @return {{siteConvois: String, feuilleRc: String, autorisesRc: Array<String>, feuilleStats: String, chefs: Array<String>, chasseurs: Array<String>, greniers: Array<String>, passeurs: Array<String>, journal: Array<String>, convoiEssai: Array<String>, desactives: Array<String>, responsableStats: Array<String>, autorisations: Record<String, {pseudo: String, colonnes: Array<String>}>, testeurs: Array<String>, lignes: Array<String>, fichiers: Array<String>}}
    *   fichiers : lignes de Google Sheet qui donnent l'adresse du fichier au lieu de celle de son script ;
    *   autorisations : par pseudo en minuscules, les colonnes telles qu'écrites (SuiviMembres les reconnaît)
    */
@@ -86,6 +90,7 @@ class ReglagesAlliance {
       desactives: [],
       responsableStats: [],
       autorisations: {},
+      testeurs: [],
       lignes: [],
       fichiers: [],
     };
@@ -509,7 +514,7 @@ class ReglagesAlliance {
   /**
    * @static
    * @method contient
-   * @param {"chasseurs"|"greniers"|"passeurs"|"journal"|"autorisesRc"|"chefs"|"responsableStats"} cle
+   * @param {"chasseurs"|"greniers"|"passeurs"|"journal"|"autorisesRc"|"chefs"|"responsableStats"|"testeurs"} cle
    * @param {String} pseudo
    * @return {Boolean} pseudo dans cette liste de la dernière lecture, casse ignorée
    */
@@ -520,6 +525,18 @@ class ReglagesAlliance {
       // lecture gardée par une version qui ne connaissait pas cette ligne
       liste = ReglagesAlliance.reglages()[cle] || [];
     return !!p && liste.some((/** @type {String} */ j) => j.toLowerCase() == p);
+  }
+  /**
+   * Ce pseudo reçoit-il les fonctions encore en test (ligne « Testeur » ou
+   * section « ===== TESTEUR ===== » des réglages, dernière lecture, casse ignorée) ?
+   *
+   * @static
+   * @method estTesteur
+   * @param {String} pseudo
+   * @return {Boolean}
+   */
+  static estTesteur(pseudo) {
+    return ReglagesAlliance.contient("testeurs", pseudo);
   }
   /**
    * Lit le sujet des réglages dans le forum. Sans section cachée visible ni
