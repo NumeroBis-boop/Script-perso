@@ -774,25 +774,21 @@ const TUTORIELS = {
       },
     ],
   },
-  // tuto de la 1.197.0, réservé aux testeurs pour l'instant (mainteneur, 31/12/2026) :
-  // chaque étape a un `si` qui commence par Utils.estTesteur(), donc le parcours se
-  // termine sans rien afficher pour les autres joueurs. Non obligatoire : « Quitter »
-  // (un clic) le ferme. Les étapes du mot de passe ne s'affichent que s'il manque ou
-  // a été refusé (motDePasseARegler) ; elles reprennent celles de majMotDePasse.
+  // tuto de la 1.197.0, ouvert à tous (mainteneur, 01/01/2027). Non obligatoire :
+  // « Quitter » (un clic) le ferme. Les étapes du mot de passe ne s'affichent que
+  // s'il manque ou a été refusé (motDePasseARegler) ; elles reprennent celles de
+  // majMotDePasse.
   majPlaceStock: {
     titre: "Site de suivi : place en stock et cadence",
     version: "1.197.0",
-    // réservé aux testeurs pour l'instant (chaque `si` commence par Utils.estTesteur) :
-    // un non-testeur qui le lance à la main est prévenu plutôt que de ne rien voir
-    testeurs: true,
     etapes: [
       {
         ...ETAPE_OUVRIR_PREFERENCES,
-        si: () => Utils.estTesteur() && Tutoriel.siteConvois() && Tutoriel.motDePasseARegler(),
+        si: () => Tutoriel.siteConvois() && Tutoriel.motDePasseARegler(),
       },
       {
         titre: "Onglet Convois",
-        si: () => Utils.estTesteur() && Tutoriel.siteConvois() && Tutoriel.motDePasseARegler(),
+        si: () => Tutoriel.siteConvois() && Tutoriel.motDePasseARegler(),
         cible: "a[href='#o_tabsParametreConvois']",
         absent: PREFERENCES_FERMEES,
         texte: "Touche l'onglet <b>Convois</b> des Préférences.",
@@ -801,7 +797,7 @@ const TUTORIELS = {
       },
       {
         titre: "Accepte le site",
-        si: () => Utils.estTesteur() && OuafSuivi.siteAccepte().then((ok) => !ok),
+        si: () => OuafSuivi.siteAccepte().then((ok) => !ok),
         prefs: "Convois",
         cible: "#o_siteConvoisAccepter",
         texte: "Touche <b>Accepter ce site</b> : c'est le site de suivi des convois de l'alliance.",
@@ -810,7 +806,7 @@ const TUTORIELS = {
       },
       {
         titre: "Ton mot de passe",
-        si: () => Utils.estTesteur() && Tutoriel.siteConvois() && Tutoriel.motDePasseARegler(),
+        si: () => Tutoriel.siteConvois() && Tutoriel.motDePasseARegler(),
         prefs: "Convois",
         cible: "#o_ouafCode",
         proche: ".o_reglage",
@@ -825,7 +821,7 @@ const TUTORIELS = {
       {
         titre: "Ta place libre en stock",
         page: "convois",
-        si: () => Utils.estTesteur() && Tutoriel.siteConvois(),
+        si: () => Tutoriel.siteConvois(),
         cible: ".o_convoisPlace",
         texte:
           "Dans le Récapitulatif, indique ta <b>place libre en stock</b> : les autres savent ce que tu peux encore recevoir.",
@@ -833,7 +829,7 @@ const TUTORIELS = {
       {
         titre: "Place à 0",
         page: "convois",
-        si: () => Utils.estTesteur() && Tutoriel.siteConvois(),
+        si: () => Tutoriel.siteConvois(),
         cible: "#o_convoisSansReceptionMoi",
         proche: ".o_convoisMoi",
         texte:
@@ -842,7 +838,7 @@ const TUTORIELS = {
       {
         titre: "Statut des autres",
         page: "convois",
-        si: () => Utils.estTesteur() && Tutoriel.siteConvois(),
+        si: () => Tutoriel.siteConvois(),
         cible: ["#o_convoisMembres .o_convoisStatutTete", "#o_convoisMembres"],
         texte:
           "Le statut de chaque membre est relu après chaque convoi envoyé : plus besoin de recharger la page Convois.",
@@ -967,16 +963,7 @@ class Tutoriel {
       .on("click.o_tuto", ".o_tutoDemarrer", (e) => {
         e.preventDefault();
         Tutoriel._fermerNotification(e.currentTarget);
-        let id = String($(e.currentTarget).data("parcours")),
-          p = TUTORIELS[id];
-        // tuto réservé aux testeurs lancé à la main par un non-testeur : sans ce
-        // message il ne verrait rien (toutes les étapes sautées par leur `si`)
-        if (p && p.testeurs && (typeof Utils == "undefined" || !Utils.estTesteur()))
-          return void $.toast({
-            ...TOAST_INFO,
-            text: "Ce tutoriel est réservé aux testeurs : ajoute ton pseudo à la ligne « Testeur » du sujet « Réglages de l'extension », puis « Relire les réglages ».",
-          });
-        Tutoriel.demarrer(id);
+        Tutoriel.demarrer(String($(e.currentTarget).data("parcours")));
       })
       .on("click.o_tuto", ".o_tutoPlusTard", (e) => {
         e.preventDefault();

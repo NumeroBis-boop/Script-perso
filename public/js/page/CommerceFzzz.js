@@ -2053,10 +2053,9 @@ class CommerceFzzz {
       CommerceFzzz.remplirDestinataire(pseudo);
       if (montant == null) return;
       // place libre en stock du destinataire indiquée par le site : plafonne
-      // l'envoi (mainteneur, 31/12/2026). Réservé aux testeurs pour l'instant ;
-      // place inconnue (site non lu, membre sans valeur) : pas de plafond
-      let placeLibre =
-        Utils.estTesteur() && ouaf.places ? (ouaf.places.get(pseudo.toLowerCase()) ?? null) : null;
+      // l'envoi (mainteneur, 01/01/2027). Place inconnue (site non lu, membre
+      // sans valeur) : pas de plafond
+      let placeLibre = ouaf.places ? (ouaf.places.get(pseudo.toLowerCase()) ?? null) : null;
       CommerceFzzz.remplirMateriaux(montant, trajet(pseudo), placeLibre);
     };
     $bloc.on("click", ".o_convoisMembreDestinataire", (e) => {
@@ -2217,12 +2216,10 @@ class CommerceFzzz {
       // message une fois par passage à 0 : le joueur passe en « ne veut pas de convois »
       // (coché par le site, règle DonLapatte du 21/12, ou par l'extension) et pense
       // rarement à décocher ensuite ; exception voulue à la règle du 21/11 (1.149.1) sur
-      // les notifications des convois. Réservé aux testeurs pour l'instant (1.197.0) :
-      // les autres joueurs ne voient rien (comportement de la 1.196.1). Au milieu de
-      // l'écran plutôt qu'en coin (mainteneur, 31/12/2026, pour être sûr qu'il le voie),
-      // croix de 44 px au doigt, disparaît seul après 15 s s'il n'a pas été fermé.
+      // les notifications des convois. Au milieu de l'écran plutôt qu'en coin
+      // (mainteneur, 31/12/2026, pour être sûr qu'il le voie), croix de 44 px au doigt,
+      // disparaît seul après 15 s s'il n'a pas été fermé.
       prevenirPlaceVidee = () => {
-        if (!Utils.estTesteur()) return;
         if (document.getElementById("o_messagePlaceVidee")) return; // une seule à la fois
         let minuterie,
           fermer = () => {
@@ -2481,12 +2478,8 @@ class CommerceFzzz {
               // Soldes relus à chaque convoi (quand une marque est cochée) : une livraison
               // vide la place d'un membre, que le site passe alors en « ne veut pas de
               // convois » (DonLapatte, 21/12 ; la place reçue est déduite, règle du 16/12).
-              // Réservé aux testeurs pour l'instant (1.197.0) : les autres ne lisent Soldes
-              // qu'à l'ouverture, comme en 1.196.1.
-              soldes:
-                refusSignale && (Utils.estTesteur() || premiere)
-                  ? mesurer("Soldes", OuafSuivi.lireSoldes())
-                  : null,
+              // Pour tout le monde (mainteneur, 01/01/2027).
+              soldes: refusSignale ? mesurer("Soldes", OuafSuivi.lireSoldes()) : null,
             },
             cles = Object.keys(lectures).filter((k) => lectures[k]),
             attente = () =>

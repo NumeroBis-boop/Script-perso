@@ -1222,13 +1222,12 @@ class PartageChasses {
     if (Utils.sansConfigAlliance()) return Promise.resolve();
     ids = ids.filter((id) => !retraitsEnCours.has(id));
     if (!ids.length) return Promise.resolve();
-    // noté tout de suite (repris à chaque page). Pour un testeur (1.197.0,
-    // mainteneur 31/12/2026), l'écriture dans le forum attend la fin d'un
-    // replacement de l'armée en cours : aucune requête ne part avant lui. Pour
-    // les autres joueurs (1.196.1), l'écriture part sans attendre.
+    // noté tout de suite (repris à chaque page). L'écriture dans le forum attend
+    // la fin d'un replacement de l'armée en cours : aucune requête ne part avant
+    // lui (mainteneur, 01/01/2027).
     PartageChasses.noterARetirer(ids, true);
     ids.forEach((id) => retraitsEnCours.add(id));
-    let avant = Utils.estTesteur() ? AttaqueLancee.apresReplacement() : Promise.resolve();
+    let avant = AttaqueLancee.apresReplacement();
     return avant
       .then(() => PartageChasses.enFile(() => PartageChasses._retirerFloods(ids)))
       .finally(() => ids.forEach((id) => retraitsEnCours.delete(id)));

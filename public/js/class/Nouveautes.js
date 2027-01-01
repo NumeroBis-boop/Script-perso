@@ -14,6 +14,13 @@
  */
 const NOUVEAUTES = [
   {
+    version: "1.198.0",
+    notes: [
+      "La cadence des floods et des chasses est sur « Minimal » par défaut pour tout le monde (réglable dans Préférences → Attaque et le lanceur de chasses) : chaque attaque part dès la réponse de la précédente.",
+      "Site de suivi : ta « place libre » plafonne désormais le remplissage d'un convoi, et un message au centre de l'écran te prévient quand elle tombe à 0.",
+    ],
+  },
+  {
     version: "1.196.0",
     notes: [
       "Le script se met désormais à jour depuis sa nouvelle adresse : plus rien à faire après cette réinstallation. Pour un bug, envoie le journal de débug (Préférences → Général) au mainteneur.",

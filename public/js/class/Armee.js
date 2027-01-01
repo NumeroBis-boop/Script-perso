@@ -1065,9 +1065,9 @@ class Armee {
   }
   /**
    * Délai (ms) entre deux attaques d'un même flood (Lanceur de Flood, Multi-flood
-   * opti, onglet Multi-flood de la boîte Combat). 1 s pour tout le monde ; les
-   * testeurs choisissent Minimal (0, la suivante part dès la réponse de la
-   * précédente), 0,5 s ou 1 s dans Préférences → Attaque (mainteneur, 31/12/2026).
+   * opti, onglet Multi-flood de la boîte Combat). Minimal (0, la suivante part dès
+   * la réponse de la précédente) par défaut pour tout le monde ; chacun choisit
+   * Minimal, 0,5 s ou 1 s dans Préférences → Attaque (mainteneur, 01/01/2027).
    *
    * @static
    * @method delaiEntreAttaques
@@ -1075,11 +1075,10 @@ class Armee {
    */
   static delaiEntreAttaques() {
     try {
-      if (typeof Utils == "undefined" || !Utils.estTesteur()) return 1000;
       let ms = parseInt(localStorage.getItem("fzzz_delaiEntreAttaques") || "");
-      return [0, 500, 1000].includes(ms) ? ms : 1000;
+      return [0, 500, 1000].includes(ms) ? ms : 0;
     } catch (e) {
-      return 1000;
+      return 0;
     }
   }
   /**

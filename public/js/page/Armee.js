@@ -92,29 +92,18 @@ class PageArmee {
     if (!Utils.comptePlus) this.plus();
     AttaqueLancee.afficherRetours();
     // Fin de flood : le replacement de l'armée fait partie de l'enchaînement
-    // lancé par le clic du joueur.
-    // - Testeur (1.197.0, mainteneur 31/12/2026, pour des lancers plus rapides) :
-    //   il passe en premier et reste prioritaire. Le partage des floods
-    //   (« Flooder + partager ») et le retrait des floods partis attendent sa
-    //   fin (AttaqueLancee.apresReplacement), de même que les lectures du bloc
-    //   « Mes attaques en cours ». lancerReplacement l'enregistre (laisserPasser)
-    //   avant afficherTableaux, donc avant toute écriture du partage.
-    // - Autres joueurs (comportement 1.196.1) : le replacement attend la fin du
-    //   partage des floods (posé par afficherTableaux), et passe avant les
-    //   lectures du bloc, qui attendent sa fin.
-    // Un départ de la page pendant le replacement est couvert par la marque « à
-    // partager » et la reprise à chaque page (PartageChasses.reprendre).
+    // lancé par le clic du joueur (mainteneur, 01/01/2027, pour des lancers plus
+    // rapides). Il passe en premier et reste prioritaire : le partage des floods
+    // (« Flooder + partager ») et le retrait des floods partis attendent sa fin
+    // (AttaqueLancee.apresReplacement), de même que les lectures du bloc « Mes
+    // attaques en cours ». lancerReplacement l'enregistre (laisserPasser) avant
+    // afficherTableaux, donc avant toute écriture du partage. Un départ de la
+    // page pendant le replacement est couvert par la marque « à partager » et la
+    // reprise à chaque page (PartageChasses.reprendre).
     let floodFlag = sessionStorage.getItem("outiiil_floodPuisReplacer") === "1";
     if (floodFlag) {
       sessionStorage.removeItem("outiiil_floodPuisReplacer");
-      if (Utils.estTesteur()) this.replacerArmee(true);
-      else
-        AttaqueLancee.laisserPasser(
-          Promise.resolve()
-            .then(() => AttaqueLancee.partageEnCours)
-            .catch(() => {})
-            .then(() => this.replacerArmee(true)),
-        );
+      this.replacerArmee(true);
     }
     AttaqueLancee.afficherTableaux();
     // Affichage du temps Hof de votre armée

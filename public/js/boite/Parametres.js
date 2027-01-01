@@ -740,19 +740,17 @@ class BoiteParametre extends Boite {
     let p = monProfil.parametre;
     p["sondeUnite"].valeurPossible = ["Première disponible", ...NOM_UNITE.slice(1)];
     p["uniteDepartFlood"].valeurPossible = NOM_UNITE.slice(1);
-    // « Délai entre deux attaques » : visible des seuls testeurs pour l'instant
-    // (mainteneur, 31/12/2026) ; 1 s pour tous les autres. Minimal : l'attaque
-    // suivante part dès la réponse de la précédente.
-    let delai = Utils.estTesteur()
-      ? this.section(
-          "Cadence des floods",
-          `<div class="o_ligneParam"><label for="o_delaiEntreAttaques">Délai entre deux attaques</label>` +
-            `<select id="o_delaiEntreAttaques"><option value="0">Minimal</option><option value="500">0,5 seconde</option><option value="1000">1 seconde</option></select></div>` +
-            this.aide(
-              "Temps entre deux attaques d'un même flood (Lanceur de Flood, Multi-flood opti, onglet Multi-flood de la boîte Combat). « Minimal » : l'attaque suivante part dès la réponse de la précédente. Réservé aux testeurs pour l'instant ; 1 seconde pour les autres joueurs.",
-            ),
-        )
-      : "";
+    // « Délai entre deux attaques » : pour tout le monde, Minimal par défaut
+    // (mainteneur, 01/01/2027). Minimal : l'attaque suivante part dès la réponse
+    // de la précédente.
+    let delai = this.section(
+      "Cadence des floods",
+      `<div class="o_ligneParam"><label for="o_delaiEntreAttaques">Délai entre deux attaques</label>` +
+        `<select id="o_delaiEntreAttaques"><option value="0">Minimal</option><option value="500">0,5 seconde</option><option value="1000">1 seconde</option></select></div>` +
+        this.aide(
+          "Temps entre deux attaques d'un même flood (Lanceur de Flood, Multi-flood opti, onglet Multi-flood de la boîte Combat). « Minimal » : l'attaque suivante part dès la réponse de la précédente, le plus rapide.",
+        ),
+    );
     this._gardees = new UnitesGardees(
       "o_gardeesDefaut",
       () => {

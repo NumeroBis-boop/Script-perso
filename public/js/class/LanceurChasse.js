@@ -20,11 +20,10 @@ const CLE_CHASSE_CONSEILLEE = "fzzz_reglageChasseConseille";
 const PERTES_CONSEILLEES = 40;
 
 /**
- * « Minimal » devient l'intervalle par défaut entre deux chasses pour les
- * testeurs seulement (1.197.0, mainteneur 31/12/2026 ; les autres joueurs
- * gardent « 2 s »). Les réglages étant enregistrés ensemble, un « 2 s » gardé
- * sans avoir été choisi passe une fois par navigateur à Minimal, quand le
- * joueur est testeur (comme la méthode Dégressive) ; un choix fait ensuite reste.
+ * « Minimal » est l'intervalle par défaut entre deux chasses pour tout le monde
+ * (mainteneur, 01/01/2027). Les réglages étant enregistrés ensemble, un « 2 s »
+ * gardé sans avoir été choisi (l'ancien défaut) passe une fois par navigateur à
+ * Minimal (comme la méthode Dégressive) ; un choix fait ensuite reste.
  */
 const CLE_INTERVALLE_MINIMAL = "fzzz_intervalleChasseMinimal";
 
@@ -190,13 +189,8 @@ class LanceurChasse {
       },
       ratio: r.ratio >= 1 ? r.ratio : 9,
       budget: r.budget > 0 ? r.budget : 30,
-      // « Minimal » (0) par défaut pour les testeurs seulement (1.197.0) ; les
-      // autres joueurs gardent « 2 s » (1.196.1)
-      intervalle: [0, 1, 2, 30, 60, 120].includes(r.intervalle)
-        ? r.intervalle
-        : Utils.estTesteur()
-          ? 0
-          : 2,
+      // « Minimal » (0) par défaut pour tout le monde (mainteneur, 01/01/2027)
+      intervalle: [0, 1, 2, 30, 60, 120].includes(r.intervalle) ? r.intervalle : 0,
       marge: r.marge >= 0 ? r.marge : SimulationChasse.FACTEUR_SECURITE,
       reequilibrer: r.reequilibrer == null ? true : !!r.reequilibrer,
       jsn: r.jsn > 0 ? r.jsn : 0,
@@ -225,15 +219,14 @@ class LanceurChasse {
   }
   /**
    * Passe une fois par navigateur un intervalle « 2 s » gardé à « Minimal »
-   * (mainteneur, 31/12/2026). Un intervalle absent prend le nouveau défaut
-   * (Minimal) de lui-même ; un choix fait ensuite reste.
+   * (mainteneur, 01/01/2027 : Minimal par défaut pour tout le monde ; « 2 s »
+   * était l'ancien défaut, rarement choisi). Un intervalle absent prend le
+   * nouveau défaut (Minimal) de lui-même ; un choix fait ensuite reste.
    *
    * @static
    * @method defautIntervalleMinimal
    */
   static defautIntervalleMinimal() {
-    // réservé aux testeurs (1.197.0) : les autres joueurs gardent « 2 s »
-    if (!Utils.estTesteur()) return;
     try {
       if (localStorage.getItem(CLE_INTERVALLE_MINIMAL)) return;
       let r = JSON.parse(localStorage.getItem(CLE_LANCEUR_CHASSE) || "null") || {};
