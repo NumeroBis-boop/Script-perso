@@ -142,7 +142,7 @@ class Ennemis {
    * @static
    * @method donnees
    * @param {Object} [ouverture] heure d'ouverture (moment) ; défaut Horloge.clic()
-   * @return {Promise<{sansTags: Boolean, alliances: Array}>}
+   * @return {Promise<{sansTags: Boolean, alliances: Array, sim?: Object, monTerrain?: Number, ouverture?: Object}>}
    */
   static donnees(ouverture = Horloge.clic()) {
     let tags = Ennemis.tags();
@@ -169,15 +169,23 @@ class Ennemis {
         }),
       );
       let sim = PartageChasses.simuler(d, PartageChasses.tdcConnus(tdcNous, tdcEnnemis)),
-        colonies = Ennemis._colonies(base);
+        colonies = Ennemis._colonies(base),
+        armees = Ennemis.armees(),
+        monPseudo = String(monProfil.pseudo || "").toLowerCase(),
+        monTerrain =
+          Object.entries(tdcNous).find(([p]) => p.toLowerCase() == monPseudo)?.[1] || Utils.terrain;
       return {
         sansTags: false,
+        sim,
+        monTerrain,
+        ouverture,
         alliances: classements.map((c) => ({
           tag: c.tag,
           lisible: !!c.membres,
           membres: (c.membres || []).map((m) => ({
             ...m,
             colonise: colonies[m.pseudo.toLowerCase()],
+            armeeConnue: !!armees[m.pseudo.toLowerCase()],
             ...Ennemis.colonnes(sim, m, ouverture),
           })),
         })),
@@ -198,6 +206,84 @@ class Ennemis {
     for (let pseudo in base || {})
       colonies[pseudo.toLowerCase()] = !!(base[pseudo] && base[pseudo][4]);
     return colonies;
+  }
+  /**
+   * Armées ennemies connues sur le site de guerre, par pseudo en minuscules
+   * ({pseudo: {unités}}). Vide tant que le site de guerre n'est pas branché :
+   * la colonne « Armée » vaut alors « — » et la synthèse dit « non connue ».
+   *
+   * @static
+   * @method armees
+   * @return {Object<String, Object>}
+   */
+  static armees() {
+    return (
+      (typeof GuerreSite != "undefined" &&
+        GuerreSite.armeesEnnemies &&
+        GuerreSite.armeesEnnemies()) ||
+      {}
+    );
+  }
+  /**
+   * Info-bulle de synthèse d'un ennemi (HTML), comme la page Membres : portée,
+   * tableau d'évolution du TdC (nos floods et chasses sur lui), puis en bas
+   * l'armée complète si elle est connue sur le site de guerre.
+   *
+   * @static
+   * @method synthese
+   * @param {Object} data Ennemis.donnees (avec sim, monTerrain, ouverture)
+   * @param {String} pseudo
+   * @param {Number} tdc TdC actuel de l'ennemi
+   * @return {String}
+   */
+  static synthese(data, pseudo, tdc) {
+    let vars = PartageChasses.chronologie(data.sim, pseudo),
+      trajet = AllianceFzzz.trajet(pseudo),
+      arrivee = PartageChasses.arriveeAttaque(vars, trajet, data.ouverture),
+      synchro = {
+        secondes: trajet,
+        maintenant: data.ouverture,
+        portee: PartageChasses.porteeParMinute(data.sim, pseudo, tdc, data.monTerrain),
+      },
+      evolution = vars.length
+        ? `<table cellspacing='0'>${PartageChasses.lignesEvolution(tdc, vars, arrivee ? arrivee.ligne : null, "gras", synchro)}</table>` +
+          PartageChasses.noteArrivee(
+            arrivee,
+            "TdC à l'arrivée d'une attaque : temps de trajet inconnu (« N/C »).",
+          ) +
+          PartageChasses.noteSynchro(vars, synchro)
+        : "<em>Aucune variation partagée en cours.</em>";
+    return `<div class='gras'>${Utils.echapper(pseudo)}${PartageChasses.mentionPortee(
+      PartageChasses.portee(data.sim, pseudo, tdc, data.monTerrain),
+    )}</div>${evolution}${Ennemis._sectionArmee(pseudo)}`;
+  }
+  /**
+   * Section du bas de la synthèse : armée complète de l'ennemi si connue sur le
+   * site de guerre, sinon « non connue ». (Le tableau d'armée sera rendu quand
+   * le site de guerre fournira les unités.)
+   *
+   * @private
+   * @static
+   * @param {String} pseudo
+   * @return {String}
+   */
+  static _sectionArmee(pseudo) {
+    let armee = Ennemis.armees()[pseudo.toLowerCase()];
+    if (!armee || !Object.keys(armee).length)
+      return "<div class='o_ennemisArmeeSynthese'><em>Armée non connue sur le site de guerre.</em></div>";
+    // armée complète : une ligne par unité de NOM_UNITE présente, dans l'ordre
+    let lignes = NOM_UNITE.map((nom, i) => [nom, Number(armee[nom] || armee[i] || 0)])
+      .filter(([, n]) => n > 0)
+      .map(
+        ([nom, n]) =>
+          `<tr><td>${Utils.echapper(String(nom))}</td><td>${numeral(n).format()}</td></tr>`,
+      )
+      .join("");
+    return (
+      "<div class='o_ennemisArmeeSynthese'><div class='gras'>Armée connue</div>" +
+      (lignes ? `<table cellspacing='0'>${lignes}</table>` : "<em>Armée vide.</em>") +
+      "</div>"
+    );
   }
   /**
    * Clés des colonnes choisies (localStorage du jeu) ; à défaut, les colonnes
@@ -285,10 +371,14 @@ class Ennemis {
         return m.colonise
           ? "<span class='o_ennemisColonise'>Colonisé</span>"
           : "<span class='o_allVide'>—</span>";
+      case "armee":
+        // « connue » si l'armée est connue sur le site de guerre, « — » sinon
+        return m.armeeConnue
+          ? "<span class='o_ennemisArmeeConnue'>connue</span>"
+          : "<span class='o_allVide'>—</span>";
       // alimentées plus tard par le site de guerre : vides pour l'instant
       case "osd":
       case "osl":
-      case "armee":
         return "<span class='o_allVide'>—</span>";
       default:
         return "";
@@ -325,7 +415,7 @@ class Ennemis {
       lignes = membres
         .map(
           (m) =>
-            "<tr>" +
+            `<tr data-pseudo='${Utils.echapper(m.pseudo)}' data-tdc='${m.tdc}'>` +
             `<td class='o_ennemisPseudo'><a href='Membre.php?Pseudo=${encodeURIComponent(m.pseudo)}'>${Utils.echapper(m.pseudo)}</a></td>` +
             `<td>${numeral(m.tdc).format()}</td>` +
             (avecAlliance ? `<td>${Utils.echapper(m.tag)}</td>` : "") +
@@ -433,5 +523,45 @@ class Ennemis {
       Ennemis.choisirColonnes(cles);
       Ennemis._brancherVues($conteneur, data);
     });
+    Ennemis._brancherInfobulle($conteneur, data);
+  }
+  /**
+   * Info-bulle de synthèse au survol (ou au toucher) de chaque ligne ennemie,
+   * comme la page Membres : elle réutilise l'info-bulle et le placement de
+   * AllianceFzzz. Sans simulation (aucune alliance), rien n'est branché.
+   *
+   * @private
+   * @static
+   */
+  static _brancherInfobulle($conteneur, data) {
+    if (!data.sim) return;
+    let $info = AllianceFzzz._infobulle(),
+      tactile = window.matchMedia && window.matchMedia("(hover: none)").matches,
+      placer = (x, y) => AllianceFzzz._placer($info, x, y);
+    $conteneur.find("tr[data-pseudo]").each((i, tr) => {
+      let $tr = $(tr),
+        pseudo = $tr.attr("data-pseudo"),
+        tdc = Number($tr.attr("data-tdc")) || 0,
+        html = Ennemis.synthese(data, pseudo, tdc);
+      if (tactile)
+        $tr.on("click", (e) => {
+          if ($(e.target).closest("a, button, input").length) return;
+          if ($info.is(":visible") && $info.data("ligne") === pseudo) return $info.hide();
+          $info.html(html).data("ligne", pseudo).show();
+          placer(e.pageX, e.pageY);
+        });
+      else
+        $tr
+          .on("mouseenter", () => $info.html(html).data("ligne", pseudo).show())
+          .on("mousemove", (e) => placer(e.pageX, e.pageY))
+          .on("mouseleave", () => $info.hide());
+    });
+    if (tactile)
+      $(document)
+        .off("click.ennemisInfobulle")
+        .on("click.ennemisInfobulle", (e) => {
+          if (!$(e.target).closest(".o_ennemisTable tr[data-pseudo], #o_allInfobulle").length)
+            $info.hide();
+        });
   }
 }

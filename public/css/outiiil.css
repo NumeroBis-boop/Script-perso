@@ -4824,6 +4824,20 @@ html:not(.o_desactivee):not(.o_originePage)
   color: #a85d00;
   font-weight: bold;
 }
+/* colonne « Armée » : « connue » quand le site de guerre a l'armée */
+.o_ennemisArmeeConnue {
+  color: var(--fzzz-succes);
+  font-weight: bold;
+}
+/* section « armée » en bas de l'info-bulle de synthèse d'un ennemi */
+.o_ennemisArmeeSynthese {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--fzzz-secondaire);
+}
+.o_ennemisArmeeSynthese td:last-child {
+  text-align: right;
+}
 .o_ennemisVide {
   color: var(--fzzz-secondaire);
 }
