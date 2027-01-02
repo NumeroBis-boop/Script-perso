@@ -370,6 +370,47 @@ var chrome = (function () {
     });
   }
 
+  /**
+   * Lit le config.js public du site de guerre (SUPABASE_URL, clé publishable,
+   * domaine e-mail) : GET seulement, chemin .../config.js. @connect * couvre le
+   * site ; GM.xmlHttpRequest sur Userscripts (iOS).
+   */
+  function requeteGuerreConfig(m) {
+    let origine = "",
+      chemin = "";
+    try {
+      let u = new URL(String(m.url));
+      origine = u.origin;
+      chemin = u.pathname;
+    } catch (e) {
+      return Promise.resolve({ erreur: "requete" });
+    }
+    if (!/^https:\/\//i.test(origine) || !/\/config\.js$/i.test(chemin))
+      return Promise.resolve({ erreur: "requete" });
+    let xhr =
+      typeof GM_xmlhttpRequest == "function"
+        ? GM_xmlhttpRequest
+        : typeof GM != "undefined" && GM && typeof GM.xmlHttpRequest == "function"
+          ? GM.xmlHttpRequest
+          : null;
+    if (!xhr) return Promise.resolve({ erreur: "reseau" });
+    return new Promise((resoudre) => {
+      xhr({
+        method: "GET",
+        url: m.url,
+        timeout: 20000,
+        onload: (r) =>
+          resoudre({
+            ok: r.status >= 200 && r.status < 300,
+            statut: r.status,
+            texte: r.responseText,
+          }),
+        onerror: (r) => resoudre({ erreur: "reseau", detail: detailEchec(r) }),
+        ontimeout: () => resoudre({ erreur: "delai" }),
+      });
+    });
+  }
+
   // Horloge : heure d'envoi et en-tête Date des requêtes vers le jeu (lecture seule)
   const cleHorloge = `fzzz_horloge_${location.hostname.split(".")[0]}`;
   function echantillon(envoi, entete) {
@@ -429,6 +470,7 @@ var chrome = (function () {
         if (type == "fzzz_ouaf") return requeteOuaf(message);
         if (type == "fzzz_sheet") return requeteSheet(message);
         if (type == "fzzz_guerre") return requeteGuerre(message);
+        if (type == "fzzz_guerre_config") return requeteGuerreConfig(message);
         if (type == "fzzz_majVerifier")
           return Promise.resolve({ statut: "userscript", url: adresseScript() });
         return Promise.resolve(undefined);

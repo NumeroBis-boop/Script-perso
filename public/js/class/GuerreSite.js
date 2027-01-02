@@ -27,21 +27,28 @@ const CLE_GUERRE_SESSION = "fzzz_guerreSession";
 const CLE_GUERRE_IDENTIFIANT = "fzzz_guerreIdentifiant";
 // dernier envoi (clic), pour Préférences → Guerre : localStorage du jeu, propre au serveur
 const CLE_GUERRE_VA = "fzzz_guerreEnvoi";
+// config Supabase lue dans le config.js public du site (secours des 3 lignes forum), par serveur
+const CLE_GUERRE_CONFIG = "fzzz_guerreConfig";
 // source déclarée au dépôt de RC (rc_deposer : p_source)
 const SOURCE_RC = "extension";
 // renouvelle le jeton un peu avant son expiration
 const GUERRE_MARGE_JETON = 60 * 1000;
 
+// config Supabase lue dans le site pour cette page ({site, url, cle, domaine}) :
+// gardée en mémoire après assurerConfig(), pour que config() reste synchrone
+let configSite = null;
+
 class GuerreSite {
   /**
-   * Configuration de la salle de guerre, depuis la dernière lecture gardée des
-   * réglages de l'alliance ; null si une valeur manque.
+   * Config Supabase écrite à la main dans les réglages de l'alliance (lignes
+   * « Supabase », « Clé Supabase », « Domaine identifiants ») ; null si une
+   * valeur manque. Elle est prioritaire sur la lecture du config.js du site.
    *
    * @static
-   * @method config
+   * @method configLignes
    * @return {?{url: String, cle: String, domaine: String}}
    */
-  static config() {
+  static configLignes() {
     let g = ReglagesAlliance.garde(),
       r = g && g.reglages;
     if (!r) return null;
@@ -53,8 +60,40 @@ class GuerreSite {
   }
 
   /**
-   * Le joueur connecté peut-il utiliser la salle de guerre ? (testeur, config
-   * présente, pas « Sans config alliance »).
+   * Adresse du site de guerre (ligne « Site de guerre » des réglages), d'où le
+   * config.js est lu quand les 3 lignes Supabase ne sont pas renseignées.
+   *
+   * @static
+   * @method siteGuerre
+   * @return {String}
+   */
+  static siteGuerre() {
+    let g = ReglagesAlliance.garde(),
+      r = g && g.reglages;
+    return r ? String(r.siteGuerre || "").trim() : "";
+  }
+
+  /**
+   * Config Supabase courante (synchrone) : les 3 lignes du forum si présentes,
+   * sinon ce que assurerConfig() a lu dans le config.js du site pour ce site.
+   * null tant que rien n'est disponible.
+   *
+   * @static
+   * @method config
+   * @return {?{url: String, cle: String, domaine: String}}
+   */
+  static config() {
+    let lignes = GuerreSite.configLignes();
+    if (lignes) return lignes;
+    if (configSite && configSite.site == GuerreSite.siteGuerre())
+      return { url: configSite.url, cle: configSite.cle, domaine: configSite.domaine };
+    return null;
+  }
+
+  /**
+   * Le joueur connecté peut-il utiliser la salle de guerre ? (testeur, pas
+   * « Sans config alliance », et soit les 3 lignes Supabase, soit un site de
+   * guerre d'où lire le config.js au clic).
    *
    * @static
    * @method actif
@@ -67,8 +106,116 @@ class GuerreSite {
       monProfil.pseudo &&
       Utils.estTesteur() &&
       !Utils.sansConfigAlliance() &&
-      GuerreSite.config()
+      (GuerreSite.configLignes() || GuerreSite.siteGuerre())
     );
+  }
+
+  /**
+   * Adresse du config.js public du site de guerre (…/js/config.js sous le
+   * dossier de l'app). Fragment et query ignorés ; un dossier sans « / » final
+   * est complété.
+   *
+   * @static
+   * @method urlConfig
+   * @param {String} site ligne « Site de guerre »
+   * @return {?String}
+   */
+  static urlConfig(site) {
+    let base = String(site || "").trim();
+    if (!base) return null;
+    try {
+      let u = new URL(base);
+      u.hash = "";
+      u.search = "";
+      if (!u.pathname.endsWith("/")) {
+        let dernier = u.pathname.split("/").pop() || "";
+        // un segment avec un point est un fichier (on remonte au dossier), sinon un dossier
+        u.pathname = dernier.includes(".") ? u.pathname.replace(/[^/]*$/, "") : u.pathname + "/";
+      }
+      return new URL("js/config.js", u.href).href;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /**
+   * Lit le config.js public du site (au clic) et en extrait l'URL Supabase, la
+   * clé publishable et le domaine e-mail. Passe par le transport (background ou
+   * shim), comme les requêtes Supabase. Ne journalise jamais la clé.
+   *
+   * @static
+   * @method lireConfigSite
+   * @param {String} site
+   * @return {Promise<?{url: String, cle: String, domaine: String}>}
+   */
+  static lireConfigSite(site) {
+    let url = GuerreSite.urlConfig(site);
+    if (!url) return Promise.resolve(null);
+    let envoyer;
+    try {
+      envoyer = chrome.runtime.sendMessage({ type: "fzzz_guerre_config", url });
+    } catch (e) {
+      envoyer = Promise.resolve({ erreur: "reseau", detail: String((e && e.message) || e) });
+    }
+    return envoyer
+      .then((/** @type {any} */ r) => r || { erreur: "reseau" })
+      .catch((/** @type {any} */ e) => ({
+        erreur: "reseau",
+        detail: String((e && e.message) || e),
+      }))
+      .then((/** @type {any} */ r) => {
+        if (!r || r.erreur || !r.texte) {
+          let detail =
+            r && r.erreur == "permission"
+              ? "accès au site non accordé"
+              : (r && r.detail) || (r && r.erreur) || "illisible";
+          if (typeof Journal != "undefined")
+            Journal.info("Guerre", `config du site illisible : ${detail}`);
+          return null;
+        }
+        let lire = (/** @type {String} */ clef) => {
+          let m = new RegExp(clef + "\\s*:\\s*['\"]([^'\"]+)['\"]").exec(r.texte);
+          return m ? m[1] : "";
+        };
+        let urlSb = lire("SUPABASE_URL").replace(/\/+$/, ""),
+          cle = lire("SUPABASE_ANON_KEY"),
+          domaine = lire("EMAIL_DOMAIN");
+        if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/i.test(urlSb) || !cle || !domaine) {
+          if (typeof Journal != "undefined")
+            Journal.info("Guerre", "config du site lue mais incomplète (URL, clé ou domaine)");
+          return null;
+        }
+        return { url: urlSb, cle, domaine };
+      });
+  }
+
+  /**
+   * S'assure qu'une config Supabase est disponible avant une connexion/un envoi
+   * (appelé au clic) : les 3 lignes du forum priment ; sinon la config gardée
+   * pour ce site, sinon une lecture du config.js du site. Met configSite à jour.
+   *
+   * @static
+   * @method assurerConfig
+   * @return {Promise<?{url: String, cle: String, domaine: String}>}
+   */
+  static assurerConfig() {
+    if (GuerreSite.configLignes()) return Promise.resolve(GuerreSite.configLignes());
+    let site = GuerreSite.siteGuerre();
+    if (!site) return Promise.resolve(null);
+    if (configSite && configSite.site == site) return Promise.resolve(GuerreSite.config());
+    return GuerreSite._lire(CLE_GUERRE_CONFIG, null).then((garde) => {
+      if (garde && garde.site == site && garde.url && garde.cle && garde.domaine) {
+        configSite = garde;
+        return GuerreSite.config();
+      }
+      return GuerreSite.lireConfigSite(site).then((c) => {
+        if (!c) return null;
+        configSite = { site, url: c.url, cle: c.cle, domaine: c.domaine };
+        if (typeof Journal != "undefined")
+          Journal.info("Guerre", `config lue depuis le site (${new URL(site).host})`);
+        return GuerreSite._garder(CLE_GUERRE_CONFIG, configSite).then(() => c);
+      });
+    });
   }
 
   /**
@@ -354,11 +501,25 @@ class GuerreSite {
    * @return {Promise<{ok: Boolean, message?: String}>}
    */
   static connecter(pwd, creer) {
-    return GuerreSite.identifiantSaisi().then((id) => {
-      let action = creer ? GuerreSite.creerCompte(id, pwd) : GuerreSite.seConnecter(id, pwd);
-      return action.then((r) =>
-        r.ok ? GuerreSite._garder(CLE_GUERRE_CODE, pwd).then(() => ({ ok: true })) : r,
-      );
+    return GuerreSite.assurerConfig().then((c) => {
+      if (!c)
+        return {
+          ok: false,
+          message:
+            "config du site introuvable : renseigne la salle de guerre dans les réglages de l'alliance",
+        };
+      return GuerreSite.identifiantSaisi().then((id) => {
+        let action = creer ? GuerreSite.creerCompte(id, pwd) : GuerreSite.seConnecter(id, pwd);
+        return action.then((r) => {
+          if (typeof Journal != "undefined") {
+            let quoi = creer ? "demande d'accès" : "connexion";
+            r.ok
+              ? Journal.info("Guerre", `${quoi} au site réussie (identifiant ${id})`)
+              : Journal.erreur("Guerre", `${quoi} au site refusée : ${r.message || "?"}`);
+          }
+          return r.ok ? GuerreSite._garder(CLE_GUERRE_CODE, pwd).then(() => ({ ok: true })) : r;
+        });
+      });
     });
   }
 
@@ -483,56 +644,63 @@ class GuerreSite {
         ok: false,
         message: "Salle de guerre indisponible (config de l'alliance ou statut testeur).",
       });
-    return Promise.all([GuerreSite.identifiantSaisi(), GuerreSite.motDePasse()]).then(
-      ([id, pwd]) => {
-        if (!pwd)
-          return {
-            ok: false,
-            message: "Connecte-toi d'abord à la salle de guerre dans Préférences → Guerre.",
-          };
-        // identifiant pour la connexion ; pseudo du jeu pour lire les RC
-        let pseudoJeu = monProfil && monProfil.pseudo,
-          va = monProfil.niveauRecherche && monProfil.niveauRecherche[6],
-          pVa = Joueur.vaConnue(va)
-            ? GuerreSite.envoyerVa(va, id).then((r) => ({ ...r, va }))
-            : Promise.resolve({ ok: true, ignore: true }),
-          pRc = GuerreSite.collecterRcs(pseudoJeu).then(
-            (textes) =>
-              textes.length
-                ? GuerreSite.deposerRc(textes, SOURCE_RC, id).then((r) => ({
-                    ...r,
-                    nb: textes.length,
-                  }))
-                : { ok: true, nb: 0 },
-            (e) => ({ ok: false, message: "lecture des RC : " + ((e && e.message) || e) }),
-          );
-        return Promise.all([pVa, pRc]).then(([rVa, rRc]) => {
-          GuerreSite._garderVa({
-            le: Horloge.serveur().format("YYYY-MM-DD HH:mm"),
-            va: rVa.ignore ? null : rVa.va,
-            vaOk: !!rVa.ok,
-            rc: rRc.nb || 0,
-            rcOk: !!rRc.ok,
+    return GuerreSite.assurerConfig().then((c) => {
+      if (!c)
+        return {
+          ok: false,
+          message: "Config du site introuvable : renseigne la salle de guerre dans les réglages.",
+        };
+      return Promise.all([GuerreSite.identifiantSaisi(), GuerreSite.motDePasse()]).then(
+        ([id, pwd]) => {
+          if (!pwd)
+            return {
+              ok: false,
+              message: "Connecte-toi d'abord à la salle de guerre dans Préférences → Guerre.",
+            };
+          // identifiant pour la connexion ; pseudo du jeu pour lire les RC
+          let pseudoJeu = monProfil && monProfil.pseudo,
+            va = monProfil.niveauRecherche && monProfil.niveauRecherche[6],
+            pVa = Joueur.vaConnue(va)
+              ? GuerreSite.envoyerVa(va, id).then((r) => ({ ...r, va }))
+              : Promise.resolve({ ok: true, ignore: true }),
+            pRc = GuerreSite.collecterRcs(pseudoJeu).then(
+              (textes) =>
+                textes.length
+                  ? GuerreSite.deposerRc(textes, SOURCE_RC, id).then((r) => ({
+                      ...r,
+                      nb: textes.length,
+                    }))
+                  : { ok: true, nb: 0 },
+              (e) => ({ ok: false, message: "lecture des RC : " + ((e && e.message) || e) }),
+            );
+          return Promise.all([pVa, pRc]).then(([rVa, rRc]) => {
+            GuerreSite._garderVa({
+              le: Horloge.serveur().format("YYYY-MM-DD HH:mm"),
+              va: rVa.ignore ? null : rVa.va,
+              vaOk: !!rVa.ok,
+              rc: rRc.nb || 0,
+              rcOk: !!rRc.ok,
+            });
+            let parts = [
+              rVa.ignore
+                ? "VA inconnue (ouvre le Laboratoire)"
+                : rVa.ok
+                  ? `VA ${rVa.va} envoyée`
+                  : `VA en échec (${rVa.message || "?"})`,
+              rRc.ok
+                ? rRc.nb
+                  ? `${rRc.nb} RC hors alliance envoyé(s)`
+                  : "aucun RC hors alliance à envoyer"
+                : `RC en échec (${rRc.message || "?"})`,
+            ];
+            let ok = !!(rVa.ok && rRc.ok),
+              message = parts.join(" ; ");
+            ok ? Journal.info("Guerre", message) : Journal.erreur("Guerre", message);
+            return { ok, message, va: rVa, rc: rRc };
           });
-          let parts = [
-            rVa.ignore
-              ? "VA inconnue (ouvre le Laboratoire)"
-              : rVa.ok
-                ? `VA ${rVa.va} envoyée`
-                : `VA en échec (${rVa.message || "?"})`,
-            rRc.ok
-              ? rRc.nb
-                ? `${rRc.nb} RC hors alliance envoyé(s)`
-                : "aucun RC hors alliance à envoyer"
-              : `RC en échec (${rRc.message || "?"})`,
-          ];
-          let ok = !!(rVa.ok && rRc.ok),
-            message = parts.join(" ; ");
-          ok ? Journal.info("Guerre", message) : Journal.erreur("Guerre", message);
-          return { ok, message, va: rVa, rc: rRc };
-        });
-      },
-    );
+        },
+      );
+    });
   }
 
   /**
@@ -580,8 +748,13 @@ class GuerreSite {
    * @return {Promise<String>}
    */
   static resume() {
-    if (!GuerreSite.config())
+    if (!GuerreSite.config()) {
+      if (GuerreSite.siteGuerre())
+        return Promise.resolve(
+          "Config du site lue à la connexion (ligne « Site de guerre » des réglages).",
+        );
       return Promise.resolve("Salle de guerre non configurée dans l'alliance.");
+    }
     return GuerreSite.motDePasse().then((pwd) => {
       if (!pwd) return "Pas connecté à la salle de guerre.";
       let etat = GuerreSite.etatVa(),
