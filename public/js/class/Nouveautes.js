@@ -14,6 +14,12 @@
  */
 const NOUVEAUTES = [
   {
+    version: "1.201.2",
+    notes: [
+      "Le bouton « Sonder » montre maintenant le nombre et l'unité qu'il enverra (réglage de Préférences → Attaque), en plus petit sous le lieu ; s'il n'y a pas la place, il affiche « N unités ».",
+    ],
+  },
+  {
     version: "1.198.0",
     notes: [
       "La cadence des floods et des chasses est sur « Minimal » par défaut pour tout le monde (réglable dans Préférences → Attaque et le lanceur de chasses) : chaque attaque part dès la réponse de la précédente.",

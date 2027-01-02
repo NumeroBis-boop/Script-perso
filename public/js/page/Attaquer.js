@@ -372,7 +372,7 @@ class PageAttaquer {
    */
   ajouterBoutons() {
     const titrePartager = `Lance l'attaque comme le bouton du jeu, vers le lieu de la liste (couleur : vert terrain, orange dôme, rouge loge), puis la publie avec ce lieu dans le forum de la ${Utils.alliance || "l'alliance"}.`;
-    const titreSonder = `Envoie tout de suite la sonde réglée dans Préférences → Attaque (par défaut 100 unités de la première disponible), vers le lieu de sonde des préférences ou, à défaut, celui de la liste. Couleur : vert terrain, orange dôme, rouge loge.`;
+    const titreSonder = `Envoie tout de suite la sonde : uniquement le nombre et l'unité définis dans Préférences → Attaque (par défaut 100 de la première unité disponible), rien d'autre. Vers le lieu de sonde des préférences ou, à défaut, celui de la liste. Couleur : vert terrain, orange dôme, rouge loge.`;
     const titreSynchroSonde = `Prépare la sonde dans le formulaire et affiche le compte à rebours jusqu'à la minute pleine. À zéro, c'est à toi de cliquer sur Sonder.`;
     const titreSync = `Affiche le compte à rebours, au dixième de seconde et en heure du serveur + latence, jusqu'au moment où l'attaque arrivera sur une minute pleine (utile pour synchroniser plusieurs attaques avec des alliés). À zéro, c'est à toi de cliquer sur le bouton du jeu.`;
     let sonder = Utils.affichage("sonder"),
@@ -533,8 +533,55 @@ class PageAttaquer {
         if (ZONES_LIEU_JEU[choix.value]) colorer($(choix), choix.value);
       });
     }
-    let lieuSonde = this.lieuSonde();
-    colorer($("#o_sonder"), lieuSonde).text(`Sonder (${ZONES_LIEU_JEU[lieuSonde]})`);
+    let lieuSonde = this.lieuSonde(),
+      $sonder = $("#o_sonder");
+    if ($sonder.length) {
+      colorer($sonder, lieuSonde);
+      this.majTexteSonder($sonder, lieuSonde);
+    }
+  }
+  /**
+   * Texte du bouton « Sonder (lieu) » : le lieu sur la 1re ligne, puis, en
+   * italique et plus petit, le nombre et l'unité que la sonde enverra (réglage
+   * des préférences). Si ce nombre + l'unité ne tient pas sur une ligne du
+   * bouton, on écrit « N unités ». Le montant reste uniquement celui des
+   * réglages (aucun clic ni envoi ici).
+   *
+   * @private
+   * @method majTexteSonder
+   * @param {JQuery} $sonder
+   * @param {Number} lieuSonde
+   */
+  majTexteSonder($sonder, lieuSonde) {
+    $sonder.empty().append(document.createTextNode(`Sonder (${ZONES_LIEU_JEU[lieuSonde]})`));
+    let sonde = this.sondePrevue();
+    if (!sonde) return;
+    let rang = Utils.indexUnite(sonde.nom),
+      nom = (sonde.nb == 1 ? NOM_UNITE[rang] : NOM_UNITES[rang]) || sonde.nom,
+      $compo = $("<span class='o_sondeCompo'></span>").text(`${Utils.decimal(sonde.nb)} ${nom}`);
+    $sonder.append($compo);
+    // le span est en nowrap ; s'il déborde de la largeur du bouton, « N unités »
+    let el = $compo[0];
+    if (el.scrollWidth > el.clientWidth)
+      $compo.text(`${Utils.decimal(sonde.nb)} ${sonde.nb == 1 ? "unité" : "unités"}`);
+  }
+  /**
+   * Composition de la sonde d'après les réglages (sans toucher au formulaire),
+   * pour le texte du bouton et preparerSonde.
+   *
+   * @private
+   * @method sondePrevue
+   * @return {{nom: String, id: String, nb: Number}|null}
+   */
+  sondePrevue() {
+    let p = monProfil.parametre;
+    return PageAttaquer.compositionSonde(
+      PageAttaquer.unitesDisponibles(),
+      (parseInt(p["sondeUnite"].valeur) || 0) > 0
+        ? NOM_UNITE[parseInt(p["sondeUnite"].valeur)]
+        : null,
+      parseInt(p["sondeQuantite"].valeur) || 1,
+    );
   }
   /**
    * Unités présentes chez moi, d'après les colonnes Terrain, Fourmilière et
@@ -596,14 +643,7 @@ class PageAttaquer {
    * @return {{nom: String, id: String, nb: Number}|null}
    */
   preparerSonde() {
-    let p = monProfil.parametre,
-      sonde = PageAttaquer.compositionSonde(
-        PageAttaquer.unitesDisponibles(),
-        (parseInt(p["sondeUnite"].valeur) || 0) > 0
-          ? NOM_UNITE[parseInt(p["sondeUnite"].valeur)]
-          : null,
-        parseInt(p["sondeQuantite"].valeur) || 1,
-      );
+    let sonde = this.sondePrevue();
     if (!sonde) {
       $.toast({ ...TOAST_ERROR, text: "Pas de troupe disponible : aucune sonde envoyée." });
       return null;

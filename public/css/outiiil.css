@@ -1695,6 +1695,17 @@ h2:has(+ .o_nbUnite) {
     grid-column: 2;
   }
 }
+/* nombre et unité que la sonde enverra, sous « Sonder (lieu) » : plus petit,
+   italique ; sur une ligne dans la largeur du bouton (sinon « N unités ») */
+#o_sonder .o_sondeCompo {
+  display: block;
+  font-size: 0.8em;
+  font-style: italic;
+  font-weight: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  line-height: 1.15;
+}
 /* liste du lieu visé : un choix sans couleur reste lisible sous le texte blanc de la liste */
 select.o_lieu1 option,
 select.o_lieu2 option,
