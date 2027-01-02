@@ -31,13 +31,13 @@ const ENNEMIS_COLONNES = [
     label: "Variation totale de TdC",
     defaut: true,
   },
-  { cle: "final", titre: "TdC final", label: "TdC final", defaut: true },
+  { cle: "final", titre: "TdC final", label: "TdC final" },
   { cle: "trajet", titre: "Temps de<br/>trajet", label: "Temps de trajet", defaut: true },
   { cle: "retour", titre: "Retour", label: "Retour", defaut: true },
   { cle: "colonie", titre: "État de la<br/>colonie", label: "État de la colonie", defaut: true },
   { cle: "osd", titre: "OSD", label: "OSD", defaut: true },
   { cle: "osl", titre: "OSL", label: "OSL", defaut: true },
-  { cle: "armee", titre: "Armée", label: "Armée" },
+  { cle: "armee", titre: "Armée", label: "Armée", defaut: true },
 ];
 // vue et colonnes choisies, dans le localStorage du jeu (propre au serveur)
 const CLE_VUE_ENNEMIS = "fzzz_ennemisVue";
