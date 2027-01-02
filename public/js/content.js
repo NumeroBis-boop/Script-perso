@@ -648,6 +648,9 @@ const DATEPICKER_OPTION = {
         // entrée « Stats membres » du menu Alliance : vue de la page Membres
         if (!origineGenerale && !Utils.origine("Membre")) StatsMembres.ajouterMenu();
 
+        // section « Guerre » du menu Alliance : vues de la page Membres (en construction)
+        if (!origineGenerale && !Utils.origine("Membre")) PageGuerre.ajouterMenu();
+
         // entrée « Multi-flood opti » du menu Fourmilière : vue de la page Ennemies
         if (!origineGenerale && !Utils.origine("Attaque")) MultiFlood.ajouterMenu();
 

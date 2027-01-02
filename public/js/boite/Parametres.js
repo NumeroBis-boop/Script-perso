@@ -87,6 +87,23 @@ const ONGLETS_PARAMETRE = [
       "membresFloodsEtat",
     ],
   },
+  {
+    id: "Guerre",
+    titre: "Guerre",
+    pages: [],
+    // colonnes de la page « Ennemis » (ENNEMIS_COLONNES dans Ennemis.js)
+    affichages: [
+      "guerreEnnemisRang",
+      "guerreEnnemisTdc",
+      "guerreEnnemisDernier",
+      "guerreEnnemisTotal",
+      "guerreEnnemisProchain",
+      "guerreEnnemisVariation",
+      "guerreEnnemisFinal",
+      "guerreEnnemisTrajet",
+      "guerreEnnemisRetour",
+    ],
+  },
   { id: "Partage", titre: "Partage de données", pages: [], affichages: ["rappelExport"] },
   { id: "Pages", titre: "Pages", pages: [], affichages: [] },
   { id: "Apropos", titre: "À propos", pages: [], affichages: [] },
@@ -201,6 +218,7 @@ class BoiteParametre extends Boite {
       .ongletConvois()
       .ongletMessagerie()
       .ongletAlliance()
+      .ongletGuerre()
       .ongletPartage()
       .ongletPages()
       .apropos();
@@ -1264,6 +1282,37 @@ class BoiteParametre extends Boite {
             ),
         )}
       </form>`);
+    return this;
+  }
+  /**
+   * Guerre : une section à titre dépliant par page de la section « Guerre » du
+   * menu Alliance. Les réglages de chaque page arriveront ici ; les titres
+   * reprennent PAGES_GUERRE (Guerre.js).
+   *
+   * @method ongletGuerre
+   */
+  ongletGuerre() {
+    // pages de la section Guerre encore en construction (leurs réglages viendront)
+    const PAGES = [
+      "Synchro dispo",
+      "Armées connues",
+      "Stats de guerre",
+      "Simulateur combat",
+      "Consignes",
+    ];
+    $("#o_tabsParametreGuerre").append(
+      this.aide("Les pages de la section « Guerre » du menu Alliance.") +
+        this.section(
+          "Ennemis",
+          this.aide(
+            `Colonnes de la page « Ennemis » : les alliances ennemies (section « ===== GUERRE ===== » du sujet « ${TITRE_REGLAGES} » du forum caché) et nos floods et chasses sur elles. Le pseudo est toujours montré.`,
+          ) + this.cases("Guerre"),
+        ) +
+        PAGES.map(
+          (p) =>
+            `<details class='o_sectionParam o_guerreSection'><summary class='o_titreParam'>${p}</summary><div class='left o_aideParam'>Réglages à venir.</div></details>`,
+        ).join(""),
+    );
     return this;
   }
   /**

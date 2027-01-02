@@ -132,7 +132,7 @@ class StatsMembres {
    */
   static afficher() {
     if (!$("#o_statsMembres").length) StatsMembres._construire();
-    $("#alliance, #o_carteAlliance").hide();
+    $("#alliance, #o_carteAlliance, #o_guerre").hide();
     $("#o_statsMembres").show();
     // tableau mesuré visible : caché, il n'a pas de largeur
     StatsMembres.ajusterTaille();

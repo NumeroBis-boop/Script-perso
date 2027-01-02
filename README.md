@@ -1,6 +1,6 @@
 # Script perso
 
-Script utilisateur (Violentmonkey, Tampermonkey, Userscripts sur Safari iOS), version 1.198.0.
+Script utilisateur (Violentmonkey, Tampermonkey, Userscripts sur Safari iOS), version 1.199.0.
 
 Installation ou mise à jour : ouvrir
 https://raw.githubusercontent.com/NumeroBis-boop/Script-perso/main/fzzz.user.js

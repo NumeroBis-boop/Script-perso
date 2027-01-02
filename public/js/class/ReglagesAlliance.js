@@ -13,6 +13,9 @@ const CLE_REGLAGES_ALLIANCE = "fzzz_reglagesAlliance";
 // une ligne « Nom : valeur » par réglage, nom sans tenir compte de la casse ni des accents
 const REGLAGES_ALLIANCE = {
   siteConvois: { nom: "Site de suivi des convois", type: "site" },
+  // outil public de synchronisation de guerre, ouvert par l'entrée « Site de
+  // guerre » du menu Guerre (adresse hors du code, demande du mainteneur)
+  siteGuerre: { nom: "Site de guerre", type: "site" },
   feuilleRc: { nom: "Google Sheet des RC", type: "sheet" },
   autorisesRc: { nom: "Joueurs autorisés à partager des RC", type: "liste" },
   feuilleStats: { nom: "Google Sheet des stats membres", type: "sheet" },
@@ -34,6 +37,9 @@ const REGLAGES_ALLIANCE = {
   // écrits aussi sous un titre « ===== TESTEUR ===== » ; les autres gardent le
   // comportement précédent de la fonction
   testeurs: { nom: "Testeur", type: "liste" },
+  // alliances ennemies (tags), écrites sous un titre « ===== GUERRE ===== » ;
+  // la page « Ennemis » du menu Guerre lit le classement de chacune
+  guerre: { nom: "Guerre", type: "liste" },
 };
 // joueurs de ce navigateur désactivés par la liste, dans le localStorage du jeu
 // (propre au serveur) : {pseudo en minuscules: {alliance, le}} ; lu aussi par bootstrap.js
@@ -71,13 +77,14 @@ class ReglagesAlliance {
   /**
    * @static
    * @method vides
-   * @return {{siteConvois: String, feuilleRc: String, autorisesRc: Array<String>, feuilleStats: String, chefs: Array<String>, chasseurs: Array<String>, greniers: Array<String>, passeurs: Array<String>, journal: Array<String>, convoiEssai: Array<String>, desactives: Array<String>, responsableStats: Array<String>, autorisations: Record<String, {pseudo: String, colonnes: Array<String>}>, testeurs: Array<String>, lignes: Array<String>, fichiers: Array<String>}}
+   * @return {{siteConvois: String, siteGuerre: String, feuilleRc: String, autorisesRc: Array<String>, feuilleStats: String, chefs: Array<String>, chasseurs: Array<String>, greniers: Array<String>, passeurs: Array<String>, journal: Array<String>, convoiEssai: Array<String>, desactives: Array<String>, responsableStats: Array<String>, autorisations: Record<String, {pseudo: String, colonnes: Array<String>}>, testeurs: Array<String>, guerre: Array<String>, lignes: Array<String>, fichiers: Array<String>}}
    *   fichiers : lignes de Google Sheet qui donnent l'adresse du fichier au lieu de celle de son script ;
    *   autorisations : par pseudo en minuscules, les colonnes telles qu'écrites (SuiviMembres les reconnaît)
    */
   static vides() {
     return {
       siteConvois: "",
+      siteGuerre: "",
       feuilleRc: "",
       autorisesRc: [],
       feuilleStats: "",
@@ -91,6 +98,7 @@ class ReglagesAlliance {
       responsableStats: [],
       autorisations: {},
       testeurs: [],
+      guerre: [],
       lignes: [],
       fichiers: [],
     };
