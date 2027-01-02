@@ -74,6 +74,24 @@ class MessagerieFzzz {
       $("#o_partageAlliance button[data-quoi='chasse']").addClass("o_synchroPret");
   }
   /**
+   * Bouton « Envoyer au site de guerre » (VA + RC hors alliance, sur clic) sous
+   * le titre « Messagerie », seulement quand la salle de guerre est active
+   * (testeur + config). Indépendant de l'export Google Sheet.
+   *
+   * @static
+   * @method boutonGuerre
+   */
+  static boutonGuerre() {
+    if (typeof GuerreSite == "undefined" || !GuerreSite.actif()) return;
+    let $titre = $("#messagerie > h2").first();
+    if (!$titre.length || $("#o_guerreEnvoi").length) return;
+    let $b = GuerreSite.bouton();
+    if ($b)
+      $("<div id='o_guerreEnvoi'></div>")
+        .append($b)
+        .insertAfter($("#o_partageAlliance").length ? $("#o_partageAlliance") : $titre);
+  }
+  /**
    * Catégorie d'une ligne de conversation, ou null.
    *
    * @static

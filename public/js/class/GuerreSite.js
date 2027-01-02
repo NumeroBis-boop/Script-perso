@@ -14,19 +14,19 @@
  * session sont gardés dans le stockage de l'extension, propres au serveur ;
  * jamais écrits dans le journal (Journal.masquer).
  *
- * Envoi de la VA : une fois par jour serveur, et de nouveau quand la VA change
- * (valeur du Laboratoire). Règles s5 : déclenché à l'ouverture d'une page
- * (content.js), jamais par un minuteur, essais espacés. Le dépôt des RC
- * (deposerRc) est prêt pour l'étape suivante.
+ * Envoi sur clic seulement (bouton dans la Messagerie et la section Guerre),
+ * jamais automatique : un clic envoie la VA (valeur du Laboratoire) puis les RC
+ * des combats contre des joueurs hors alliance. Règles s5 : aucun minuteur,
+ * aucune requête périodique, aucun envoi à l'ouverture d'une page.
  */
 
 // mot de passe et session : stockage de l'extension, propres au serveur (Utils.cleServeur)
 const CLE_GUERRE_CODE = "fzzz_guerreCode";
 const CLE_GUERRE_SESSION = "fzzz_guerreSession";
-// état de l'envoi de la VA : localStorage du jeu, propre au serveur
-const CLE_GUERRE_VA = "fzzz_guerreVa";
-const GUERRE_ESSAIS_PAR_JOUR = 3;
-const GUERRE_PAUSE_ESSAIS = 3600 * 1000;
+// dernier envoi (clic), pour Préférences → Guerre : localStorage du jeu, propre au serveur
+const CLE_GUERRE_VA = "fzzz_guerreEnvoi";
+// source déclarée au dépôt de RC (rc_deposer : p_source)
+const SOURCE_RC = "extension";
 // renouvelle le jeton un peu avant son expiration
 const GUERRE_MARGE_JETON = 60 * 1000;
 
@@ -140,11 +140,12 @@ class GuerreSite {
   }
 
   /**
-   * État de l'envoi de la VA (localStorage du jeu, propre au serveur).
+   * Dernier envoi (clic) : date, VA, nombre de RC envoyés (localStorage du jeu,
+   * propre au serveur), pour le résumé de Préférences → Guerre.
    *
    * @static
    * @method etatVa
-   * @return {{jour?: String, fait?: Boolean, va?: Number, essais?: Number, essai?: Number, raison?: String}}
+   * @return {{le?: String, va?: ?Number, vaOk?: Boolean, rc?: Number, rcOk?: Boolean}}
    */
   static etatVa() {
     return Utils.lireStockage(Utils.cleServeur(CLE_GUERRE_VA), {});
@@ -434,53 +435,109 @@ class GuerreSite {
   }
 
   /**
-   * Envoi de la VA à l'ouverture d'une page (content.js) : une fois par jour
-   * serveur, de nouveau si la VA a changé. Rien sans testeur, config, mot de
-   * passe enregistré, ni sur les pages Armée et d'attaque. Essais espacés
-   * (GUERRE_ESSAIS_PAR_JOUR, GUERRE_PAUSE_ESSAIS).
+   * Envoi sur clic (bouton Messagerie / section Guerre) : connecte, envoie ma
+   * VA (si connue) puis mes RC de combats hors alliance. Aucun envoi
+   * automatique (règles s5 : un clic = un envoi). Renvoie un résumé pour le
+   * toast. Rien sans testeur, config, ni mot de passe enregistré.
    *
    * @static
-   * @method lancer
-   * @return {Promise}
+   * @method envoyer
+   * @param {String} [pseudo]
+   * @return {Promise<{ok: Boolean, message: String, va?: Object, rc?: Object}>}
    */
-  static lancer() {
-    if (!GuerreSite.actif() || !Utils.pageSansAlertePonte()) return Promise.resolve();
-    let pseudo = monProfil.pseudo,
-      va = monProfil.niveauRecherche[6];
-    if (!Joueur.vaConnue(va)) return Promise.resolve();
+  static envoyer(pseudo = monProfil && monProfil.pseudo) {
+    if (!GuerreSite.actif())
+      return Promise.resolve({
+        ok: false,
+        message: "Salle de guerre indisponible (config de l'alliance ou statut testeur).",
+      });
     return GuerreSite.motDePasse().then((pwd) => {
-      if (!pwd) return; // pas connecté : la connexion se fait en Préférences → Guerre
-      let jour = Horloge.serveur().format("YYYY-MM-DD"),
-        etat = GuerreSite.etatVa();
-      if (etat.jour === jour && etat.fait && etat.va === va) return;
-      // nouveau jour ou VA changée : on repart de zéro
-      if (etat.jour !== jour || etat.va !== va)
-        etat = { jour, fait: false, va, essais: 0, essai: 0 };
-      if (
-        etat.fait ||
-        etat.essais >= GUERRE_ESSAIS_PAR_JOUR ||
-        (etat.essai && Date.now() - etat.essai < GUERRE_PAUSE_ESSAIS)
-      )
-        return;
-      etat.essais = (etat.essais || 0) + 1;
-      etat.essai = Date.now();
-      GuerreSite._garderVa(etat); // noté avant la requête
-      return GuerreSite.envoyerVa(va, pseudo).then((r) => {
-        if (r.ok) {
-          etat.fait = true;
-          etat.raison = "";
-          Journal.info("Guerre", `VA ${va} envoyée à la salle de guerre`);
-        } else {
-          etat.raison = r.message || "";
-          Journal.erreur("Guerre", `envoi de la VA : ${r.message}`);
-        }
-        GuerreSite._garderVa(etat);
+      if (!pwd)
+        return {
+          ok: false,
+          message: "Connecte-toi d'abord à la salle de guerre dans Préférences → Guerre.",
+        };
+      let va = monProfil.niveauRecherche && monProfil.niveauRecherche[6],
+        pVa = Joueur.vaConnue(va)
+          ? GuerreSite.envoyerVa(va, pseudo).then((r) => ({ ...r, va }))
+          : Promise.resolve({ ok: true, ignore: true }),
+        pRc = GuerreSite.collecterRcs(pseudo).then(
+          (textes) =>
+            textes.length
+              ? GuerreSite.deposerRc(textes, SOURCE_RC, pseudo).then((r) => ({
+                  ...r,
+                  nb: textes.length,
+                }))
+              : { ok: true, nb: 0 },
+          (e) => ({ ok: false, message: "lecture des RC : " + ((e && e.message) || e) }),
+        );
+      return Promise.all([pVa, pRc]).then(([rVa, rRc]) => {
+        GuerreSite._garderVa({
+          le: Horloge.serveur().format("YYYY-MM-DD HH:mm"),
+          va: rVa.ignore ? null : rVa.va,
+          vaOk: !!rVa.ok,
+          rc: rRc.nb || 0,
+          rcOk: !!rRc.ok,
+        });
+        let parts = [
+          rVa.ignore
+            ? "VA inconnue (ouvre le Laboratoire)"
+            : rVa.ok
+              ? `VA ${rVa.va} envoyée`
+              : `VA en échec (${rVa.message || "?"})`,
+          rRc.ok
+            ? rRc.nb
+              ? `${rRc.nb} RC hors alliance envoyé(s)`
+              : "aucun RC hors alliance à envoyer"
+            : `RC en échec (${rRc.message || "?"})`,
+        ];
+        let ok = !!(rVa.ok && rRc.ok),
+          message = parts.join(" ; ");
+        ok ? Journal.info("Guerre", message) : Journal.erreur("Guerre", message);
+        return { ok, message, va: rVa, rc: rRc };
       });
     });
   }
 
   /**
-   * Résumé pour Préférences → Guerre (connexion, dernier envoi de VA).
+   * RC bruts des combats contre des joueurs hors alliance, lus dans la boîte de
+   * réception (réutilise ExportRapports). Un combat contre un membre de
+   * l'alliance (ExportRapports.membres) est exclu. Sur un clic (règles s5), au
+   * plus bas niveau de priorité (fond).
+   *
+   * @static
+   * @method collecterRcs
+   * @param {String} pseudo
+   * @return {Promise<Array<String>>}
+   */
+  static collecterRcs(pseudo) {
+    return Promise.all([
+      ExportRapports.membres().catch(() => new Set()),
+      ExportRapports.boiteDeReception("combat"),
+    ]).then(([membres, listees]) =>
+      listees.reduce(
+        (suite, c) =>
+          suite.then((textes) =>
+            ExportRapports.messages(c.id, { fond: true }).then(
+              (messages) => {
+                messages.forEach((m) => {
+                  let rc = ExportRapports.combat(m.texte, m.date, pseudo);
+                  // hors alliance : adversaire connu et pas membre
+                  if (rc && rc.adversaire && !membres.has(rc.adversaire.toLowerCase()))
+                    textes.push(rc.valeurs[rc.valeurs.length - 1]);
+                });
+                return textes;
+              },
+              () => textes, // conversation illisible : on continue
+            ),
+          ),
+        Promise.resolve(/** @type {Array<String>} */ ([])),
+      ),
+    );
+  }
+
+  /**
+   * Résumé pour Préférences → Guerre (connexion, dernier envoi sur clic).
    *
    * @static
    * @method resume
@@ -492,13 +549,52 @@ class GuerreSite {
     return GuerreSite.motDePasse().then((pwd) => {
       if (!pwd) return "Pas connecté à la salle de guerre.";
       let etat = GuerreSite.etatVa(),
-        va =
-          etat.fait && etat.va != null
-            ? ` VA ${etat.va} envoyée le ${etat.jour}.`
-            : etat.raison
-              ? ` Dernier envoi de VA en échec : ${etat.raison}.`
-              : "";
-      return `Connecté à la salle de guerre en tant que ${monProfil.pseudo}.${va}`;
+        dernier =
+          etat && etat.le
+            ? ` Dernier envoi le ${etat.le} : ${
+                etat.vaOk ? (etat.va != null ? "VA " + etat.va : "VA") : "VA en échec"
+              }, ${etat.rcOk ? (etat.rc || 0) + " RC hors alliance" : "RC en échec"}.`
+            : "";
+      return `Connecté à la salle de guerre en tant que ${monProfil.pseudo}.${dernier}`;
     });
+  }
+
+  /**
+   * Bouton « Envoyer au site de guerre » (VA + RC hors alliance, sur clic),
+   * seulement quand la salle de guerre est active (actif() : testeur + config).
+   * Affiche un toast avec le résultat ; désactivé pendant l'envoi.
+   *
+   * @static
+   * @method bouton
+   * @return {?any} élément jQuery, ou null si inactif
+   */
+  static bouton() {
+    if (!GuerreSite.actif()) return null;
+    let $b = $(
+      "<button type='button' class='o_button' title=\"Envoie ta VA et tes RC de combats hors alliance à la salle de guerre\">Envoyer au site de guerre</button>",
+    );
+    $b.on("click", () => {
+      if ($b.prop("disabled")) return;
+      $b.prop("disabled", true).text("Envoi…");
+      Promise.resolve(GuerreSite.envoyer())
+        .then(
+          (r) =>
+            $.toast({
+              text: Utils.echapper(r.message || ""),
+              icon: r.ok ? "success" : "error",
+              hideAfter: r.ok ? 6000 : false,
+            }),
+          (e) => {
+            Journal.erreur("Guerre", "envoi", e);
+            $.toast({
+              text: "Envoi à la salle de guerre : échec.",
+              icon: "error",
+              hideAfter: false,
+            });
+          },
+        )
+        .then(() => $b.prop("disabled", false).text("Envoyer au site de guerre"));
+    });
+    return $b;
   }
 }

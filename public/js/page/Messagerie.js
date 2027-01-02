@@ -26,6 +26,8 @@ class PageMessagerie {
     if (Utils.affichage("messagerieCouleurs")) this.couleurMessage();
     // Fzzz : couleurs des convois et conversations, bouton de copie, rangement
     MessagerieFzzz.boutonsPartage();
+    // Fzzz : envoi au site de guerre (VA + RC hors alliance), testeurs seulement
+    MessagerieFzzz.boutonGuerre();
     MessagerieFzzz.decorer();
     MessagerieFzzz.observer(this);
     MessagerieFzzz.ranger();

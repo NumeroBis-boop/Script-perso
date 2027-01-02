@@ -4824,6 +4824,11 @@ html:not(.o_desactivee):not(.o_originePage)
   color: #a85d00;
   font-weight: bold;
 }
+/* bouton « Envoyer au site de guerre » (Messagerie, haut de la page Ennemis) */
+#o_guerreEnvoi,
+.o_ennemisGuerreEnvoi {
+  margin: 8px 0;
+}
 /* colonne « Armée » : « connue » quand le site de guerre a l'armée */
 .o_ennemisArmeeConnue {
   color: var(--fzzz-succes);

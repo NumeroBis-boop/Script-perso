@@ -511,6 +511,10 @@ class Ennemis {
    */
   static _brancherVues($conteneur, data) {
     $conteneur.html(Ennemis.contenu(data));
+    // bouton « Envoyer au site de guerre » (VA + RC hors alliance), en haut ;
+    // seulement pour un testeur avec la config (GuerreSite.actif())
+    let $guerre = typeof GuerreSite != "undefined" && GuerreSite.bouton && GuerreSite.bouton();
+    if ($guerre) $conteneur.prepend($("<div class='o_ennemisGuerreEnvoi'></div>").append($guerre));
     $conteneur.find(".o_ennemisVue").on("click", (e) => {
       localStorage.setItem(CLE_VUE_ENNEMIS, $(e.currentTarget).data("vue"));
       Ennemis._brancherVues($conteneur, data);
