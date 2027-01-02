@@ -40,6 +40,13 @@ const REGLAGES_ALLIANCE = {
   // alliances ennemies (tags), écrites sous un titre « ===== GUERRE ===== » ;
   // la page « Ennemis » du menu Guerre lit le classement de chacune
   guerre: { nom: "Guerre", type: "liste" },
+  // salle de guerre (backend Supabase) : URL du projet, clé publishable (publique
+  // par conception) et domaine des identifiants techniques fzz.<pseudo>@domaine.
+  // Valeurs publiques du config.js du site, mises ici pour ne rien écrire en dur
+  // et limiter le transport à supabase.co (GuerreSite.js, réservé aux testeurs)
+  supabaseGuerre: { nom: "Supabase", type: "site" },
+  cleGuerre: { nom: "Clé Supabase", type: "valeur" },
+  domaineGuerre: { nom: "Domaine identifiants", type: "valeur" },
 };
 // joueurs de ce navigateur désactivés par la liste, dans le localStorage du jeu
 // (propre au serveur) : {pseudo en minuscules: {alliance, le}} ; lu aussi par bootstrap.js
@@ -77,7 +84,7 @@ class ReglagesAlliance {
   /**
    * @static
    * @method vides
-   * @return {{siteConvois: String, siteGuerre: String, feuilleRc: String, autorisesRc: Array<String>, feuilleStats: String, chefs: Array<String>, chasseurs: Array<String>, greniers: Array<String>, passeurs: Array<String>, journal: Array<String>, convoiEssai: Array<String>, desactives: Array<String>, responsableStats: Array<String>, autorisations: Record<String, {pseudo: String, colonnes: Array<String>}>, testeurs: Array<String>, guerre: Array<String>, lignes: Array<String>, fichiers: Array<String>}}
+   * @return {{siteConvois: String, siteGuerre: String, feuilleRc: String, autorisesRc: Array<String>, feuilleStats: String, chefs: Array<String>, chasseurs: Array<String>, greniers: Array<String>, passeurs: Array<String>, journal: Array<String>, convoiEssai: Array<String>, desactives: Array<String>, responsableStats: Array<String>, autorisations: Record<String, {pseudo: String, colonnes: Array<String>}>, testeurs: Array<String>, guerre: Array<String>, supabaseGuerre: String, cleGuerre: String, domaineGuerre: String, lignes: Array<String>, fichiers: Array<String>}}
    *   fichiers : lignes de Google Sheet qui donnent l'adresse du fichier au lieu de celle de son script ;
    *   autorisations : par pseudo en minuscules, les colonnes telles qu'écrites (SuiviMembres les reconnaît)
    */
@@ -99,6 +106,9 @@ class ReglagesAlliance {
       autorisations: {},
       testeurs: [],
       guerre: [],
+      supabaseGuerre: "",
+      cleGuerre: "",
+      domaineGuerre: "",
       lignes: [],
       fichiers: [],
     };
@@ -225,6 +235,12 @@ class ReglagesAlliance {
           !r[cle].some((/** @type {String} */ x) => x.toLowerCase() == pseudo.toLowerCase())
         )
           r[cle].push(pseudo);
+      }
+    } else if (type == "valeur") {
+      // valeur simple (clé publishable, domaine) : premier mot, la première ligne compte
+      if (!r[cle]) {
+        let v = String(valeur).trim().split(/\s+/)[0] || "";
+        if (v) r[cle] = v;
       }
     } else if (!r[cle]) {
       let m =

@@ -4721,16 +4721,40 @@ html:not(.o_desactivee):not(.o_originePage)
 .o_guerreSection > summary {
   cursor: pointer;
 }
-/* page « Ennemis » du menu Guerre : barre des deux vues, tableaux par alliance */
+/* page « Ennemis » du menu Guerre : sélecteur de colonnes, barre des deux vues,
+   tableaux par alliance */
+.o_ennemisColonnesChoix {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  background: #cdc198;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+  text-align: center;
+}
+.o_ennemisCases {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+}
+.o_ennemisCaseColonne {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
 .o_ennemisBarre {
   margin: 0 0 10px;
+  text-align: center;
 }
 .o_ennemisVue.o_ennemisVueActive {
   font-weight: bold;
   box-shadow: inset 0 0 0 2px var(--fzzz-erreur);
 }
+/* titre et tableau de chaque alliance centrés dans la vue (demande du mainteneur) */
 .o_ennemisAlliance {
-  margin: 0 0 16px;
+  margin: 0 0 18px;
+  text-align: center;
 }
 .o_ennemisTitre {
   margin: 0 0 6px;
@@ -4738,51 +4762,55 @@ html:not(.o_desactivee):not(.o_originePage)
   font-weight: bold;
   font-size: 1.05em;
 }
+/* style proche du tableau « membres » du jeu : bandeau d'en-tête beige, lignes
+   olive alternées, pseudos gras ; tableau centré et cellules centrées */
 .o_ennemisTable {
+  margin: 0 auto;
   border-collapse: collapse;
-  width: auto;
-  max-width: 100%;
+  background: #cdc198;
   font-size: 0.95em;
-  line-height: 1.3;
+  line-height: 1.35;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
 }
-/* nombres (TdC, trajet, retour) alignés à droite, chiffres à chasse fixe pour
-   que les colonnes restent droites ; pseudo et alliance à gauche */
 .o_ennemisTable thead th {
-  padding: 4px 12px;
-  text-align: right;
-  white-space: nowrap;
-  vertical-align: bottom;
+  padding: 6px 8px;
+  background: #d6cba3;
+  color: #7a1f1f;
+  font-variant: small-caps;
   font-weight: bold;
-  border-bottom: 2px solid var(--fzzz-secondaire);
+  text-align: center;
+  vertical-align: bottom;
+  white-space: nowrap;
+  border-bottom: 2px solid #9a8c5e;
 }
 .o_ennemisTable tbody td {
-  padding: 3px 12px;
-  text-align: right;
+  padding: 4px 8px;
+  text-align: center;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
-.o_ennemisTable .o_ennemisGauche {
-  text-align: left;
+.o_ennemisTable tbody tr:nth-child(odd) {
+  background: #cabe93;
+}
+.o_ennemisTable tbody tr:nth-child(even) {
+  background: #bdb082;
+}
+.o_ennemisTable tbody tr:hover {
+  background: #d8cfa6;
 }
 .o_ennemisTable td.o_ennemisPseudo {
-  text-align: left;
   font-weight: bold;
+  color: #242014;
 }
 /* un <td> ignore max-width en table auto : le lien en inline-block borné
    enroule un pseudo long au lieu d'élargir le tableau */
 .o_ennemisTable td.o_ennemisPseudo a {
   display: inline-block;
-  min-width: 7em;
-  max-width: 13em;
+  min-width: 6em;
+  max-width: 12em;
   white-space: normal;
   overflow-wrap: anywhere;
-}
-.o_ennemisTable tbody tr:nth-child(even) {
-  background: rgba(0, 0, 0, 0.035);
-}
-.o_ennemisTable tbody tr:hover {
-  background: rgba(0, 0, 0, 0.07);
+  color: inherit;
 }
 .o_ennemisBaisse {
   color: var(--fzzz-succes);
@@ -4791,12 +4819,19 @@ html:not(.o_desactivee):not(.o_originePage)
 .o_ennemisHausse {
   color: var(--fzzz-erreur);
 }
+/* « colonisé » dans l'orange de la légende du jeu */
+.o_ennemisColonise {
+  color: #a85d00;
+  font-weight: bold;
+}
 .o_ennemisVide {
   color: var(--fzzz-secondaire);
 }
-/* téléphone : le tableau défile en largeur au lieu d'élargir la page */
+/* téléphone : le tableau défile en largeur au lieu d'élargir la page ; les
+   tableaux restent centrés quand ils tiennent dans la vue */
 .o_ennemisTables {
   width: 0;
   min-width: 100%;
   overflow-x: auto;
+  text-align: center;
 }

@@ -14,22 +14,34 @@
 // = le tag) et « Regroupé » (un seul tableau, colonne « Alliance » après le
 // pseudo). Tout est lu à l'ouverture de la vue, au clic du joueur (règles s5).
 
-// colonnes de la vue, dans l'ordre d'affichage ; montrées selon leur case de
-// Préférences → Guerre (défauts dans AFFICHAGES_REGLABLES). Pseudo, et Alliance
-// en vue regroupée, sont toujours montrées.
+// colonnes affichables de la vue, dans l'ordre (liste du mainteneur,
+// 02/01/2027). Pseudo et TdC actuel sont toujours montrés (deux premières
+// colonnes) ; Alliance s'ajoute en vue regroupée. Les autres sont choisies en
+// haut de la page (cases + « Valider la sélection »), gardées dans le
+// localStorage du jeu ; « defaut » = montrées à la première ouverture.
+// colonie : colonisé ou non, lu dans l'export public du jeu (un seigneur).
+// osd, osl, armee : alimentées plus tard par le site de guerre (« — » pour
+// l'instant).
 const ENNEMIS_COLONNES = [
-  { cle: "guerreEnnemisRang", titre: "Rang" },
-  { cle: "guerreEnnemisTdc", titre: "TdC actuel" },
-  { cle: "guerreEnnemisDernier", titre: "Date dernier<br/>mouvement" },
-  { cle: "guerreEnnemisTotal", titre: "Variation<br/>totale de TdC" },
-  { cle: "guerreEnnemisProchain", titre: "Date du prochain<br/>mouvement" },
-  { cle: "guerreEnnemisVariation", titre: "Prochaine<br/>variation de TdC" },
-  { cle: "guerreEnnemisFinal", titre: "TdC final" },
-  { cle: "guerreEnnemisTrajet", titre: "Temps de<br/>trajet" },
-  { cle: "guerreEnnemisRetour", titre: "Retour" },
+  { cle: "prochain", titre: "Date prochain<br/>mouvement", label: "Date prochain mouvement" },
+  { cle: "variation", titre: "Prochaine<br/>variation TdC", label: "Prochaine variation TdC" },
+  {
+    cle: "total",
+    titre: "Variation<br/>totale de TdC",
+    label: "Variation totale de TdC",
+    defaut: true,
+  },
+  { cle: "final", titre: "TdC final", label: "TdC final", defaut: true },
+  { cle: "trajet", titre: "Temps de<br/>trajet", label: "Temps de trajet", defaut: true },
+  { cle: "retour", titre: "Retour", label: "Retour", defaut: true },
+  { cle: "colonie", titre: "État de la<br/>colonie", label: "État de la colonie", defaut: true },
+  { cle: "osd", titre: "OSD", label: "OSD", defaut: true },
+  { cle: "osl", titre: "OSL", label: "OSL", defaut: true },
+  { cle: "armee", titre: "Armée", label: "Armée" },
 ];
-// vue choisie, dans le localStorage du jeu (propre au serveur)
+// vue et colonnes choisies, dans le localStorage du jeu (propre au serveur)
 const CLE_VUE_ENNEMIS = "fzzz_ennemisVue";
+const CLE_COLONNES_ENNEMIS = "fzzz_ennemisColonnes";
 
 /**
  * Page « Ennemis » : alliances ennemies (réglages + classement du jeu) et nos
@@ -138,13 +150,16 @@ class Ennemis {
     return Promise.all([
       PartageChasses.charger().catch(() => ({ chasses: {}, floods: [] })),
       PartageChasses.tdcMembres().catch(() => ({})),
+      // export public du jeu pour le statut « colonisé » (seigneur) ; au plus une
+      // fois par heure, lecture à l'ouverture de la vue (clic, règles s5)
+      ExportJoueurs.base().catch(() => ({})),
       ...tags.map((tag) =>
         Ennemis.lireClassement(tag).then(
           (membres) => ({ tag, membres }),
           () => ({ tag, membres: null }),
         ),
       ),
-    ]).then(([d, tdcNous, ...classements]) => {
+    ]).then(([d, tdcNous, base, ...classements]) => {
       // TdC ennemis lus à l'instant dans leurs classements ; ils font foi sur
       // ceux de nos membres (lanceurs), d'où tdcConnus(nos membres, ennemis)
       let tdcEnnemis = {};
@@ -153,27 +168,80 @@ class Ennemis {
           tdcEnnemis[m.pseudo] = m.tdc;
         }),
       );
-      let sim = PartageChasses.simuler(d, PartageChasses.tdcConnus(tdcNous, tdcEnnemis));
+      let sim = PartageChasses.simuler(d, PartageChasses.tdcConnus(tdcNous, tdcEnnemis)),
+        colonies = Ennemis._colonies(base);
       return {
         sansTags: false,
         alliances: classements.map((c) => ({
           tag: c.tag,
           lisible: !!c.membres,
-          membres: (c.membres || []).map((m) => ({ ...m, ...Ennemis.colonnes(sim, m, ouverture) })),
+          membres: (c.membres || []).map((m) => ({
+            ...m,
+            colonise: colonies[m.pseudo.toLowerCase()],
+            ...Ennemis.colonnes(sim, m, ouverture),
+          })),
         })),
       };
     });
   }
   /**
-   * Colonnes montrées : Pseudo (toujours), puis celles de ENNEMIS_COLONNES dont
-   * la case de Préférences → Guerre est cochée, dans l'ordre.
+   * Par pseudo en minuscules, colonisé ou non (un seigneur dans l'export
+   * public du jeu) ; pseudo absent : non colonisé.
+   *
+   * @private
+   * @static
+   * @param {Object} base ExportJoueurs.base ({pseudo: [x, y, terrain, id, seigneur, alliance]})
+   * @return {Object<String, Boolean>}
+   */
+  static _colonies(base) {
+    let colonies = {};
+    for (let pseudo in base || {})
+      colonies[pseudo.toLowerCase()] = !!(base[pseudo] && base[pseudo][4]);
+    return colonies;
+  }
+  /**
+   * Clés des colonnes choisies (localStorage du jeu) ; à défaut, les colonnes
+   * « defaut ». Pseudo et TdC actuel ne sont pas dans la liste (toujours montrés).
+   *
+   * @static
+   * @method colonnesChoisies
+   * @return {Array<String>}
+   */
+  static colonnesChoisies() {
+    let brut = localStorage.getItem(CLE_COLONNES_ENNEMIS);
+    if (brut != null) {
+      try {
+        let cles = JSON.parse(brut);
+        if (Array.isArray(cles))
+          return ENNEMIS_COLONNES.filter((c) => cles.indexOf(c.cle) >= 0).map((c) => c.cle);
+      } catch (e) {
+        /* valeur abîmée : on retombe sur les défauts */
+      }
+    }
+    return ENNEMIS_COLONNES.filter((c) => c.defaut).map((c) => c.cle);
+  }
+  /**
+   * Garde les colonnes choisies (clés connues, dans l'ordre de la liste).
+   *
+   * @static
+   * @method choisirColonnes
+   * @param {Array<String>} cles
+   */
+  static choisirColonnes(cles) {
+    let garde = ENNEMIS_COLONNES.filter((c) => cles.indexOf(c.cle) >= 0).map((c) => c.cle);
+    localStorage.setItem(CLE_COLONNES_ENNEMIS, JSON.stringify(garde));
+  }
+  /**
+   * Colonnes montrées : celles de ENNEMIS_COLONNES choisies, dans l'ordre
+   * (Pseudo et TdC actuel, toujours montrés, sont ajoutés par le tableau).
    *
    * @static
    * @method colonnesMontrees
    * @return {Array<{cle: String, titre: String}>}
    */
   static colonnesMontrees() {
-    return ENNEMIS_COLONNES.filter((c) => Utils.affichage(c.cle));
+    let choisies = Ennemis.colonnesChoisies();
+    return ENNEMIS_COLONNES.filter((c) => choisies.indexOf(c.cle) >= 0);
   }
   /**
    * Vue choisie : « alliance » (un tableau par tag) ou « groupe » (un seul).
@@ -200,24 +268,28 @@ class Ennemis {
         ? moment(v.date, "YYYY-MM-DD HH:mm").format("DD/MM HH[h]mm")
         : "<span class='o_allVide'>—</span>";
     switch (cle) {
-      case "guerreEnnemisRang":
-        return String(m.rang || "");
-      case "guerreEnnemisTdc":
-        return numeral(m.tdc).format();
-      case "guerreEnnemisDernier":
-        return date(m.dernier);
-      case "guerreEnnemisTotal":
-        return m.aMouvement ? Ennemis._signe(m.total) : "<span class='o_allVide'>—</span>";
-      case "guerreEnnemisProchain":
+      case "prochain":
         return date(m.prochain);
-      case "guerreEnnemisVariation":
+      case "variation":
         return m.prochain ? Ennemis._signe(m.prochaine) : "<span class='o_allVide'>—</span>";
-      case "guerreEnnemisFinal":
+      case "total":
+        return m.aMouvement ? Ennemis._signe(m.total) : "<span class='o_allVide'>—</span>";
+      case "final":
         return numeral(m.final).format();
-      case "guerreEnnemisTrajet":
+      case "trajet":
         return m.trajet != null ? Utils.intToTime(m.trajet) : "<span class='o_allVide'>N/C</span>";
-      case "guerreEnnemisRetour":
+      case "retour":
         return m.retour ? m.retour.format("D MMM à HH[h]mm") : "<span class='o_allVide'>N/C</span>";
+      case "colonie":
+        // colonisé depuis l'export public du jeu (seigneur) ; inconnu si absent
+        return m.colonise
+          ? "<span class='o_ennemisColonise'>Colonisé</span>"
+          : "<span class='o_allVide'>—</span>";
+      // alimentées plus tard par le site de guerre : vides pour l'instant
+      case "osd":
+      case "osl":
+      case "armee":
+        return "<span class='o_allVide'>—</span>";
       default:
         return "";
     }
@@ -247,15 +319,16 @@ class Ennemis {
    */
   static _tableau(membres, colonnes, avecAlliance) {
     let entetes =
-        "<th class='o_ennemisGauche'>Pseudo</th>" +
-        (avecAlliance ? "<th class='o_ennemisGauche'>Alliance</th>" : "") +
+        "<th>Pseudo</th><th>TdC actuel</th>" +
+        (avecAlliance ? "<th>Alliance</th>" : "") +
         colonnes.map((c) => `<th>${c.titre}</th>`).join(""),
       lignes = membres
         .map(
           (m) =>
             "<tr>" +
             `<td class='o_ennemisPseudo'><a href='Membre.php?Pseudo=${encodeURIComponent(m.pseudo)}'>${Utils.echapper(m.pseudo)}</a></td>` +
-            (avecAlliance ? `<td class='o_ennemisGauche'>${Utils.echapper(m.tag)}</td>` : "") +
+            `<td>${numeral(m.tdc).format()}</td>` +
+            (avecAlliance ? `<td>${Utils.echapper(m.tag)}</td>` : "") +
             colonnes.map((c) => `<td>${Ennemis._cellule(c.cle, m)}</td>`).join("") +
             "</tr>",
         )
@@ -275,7 +348,18 @@ class Ennemis {
     if (data.sansTags)
       return "<p class='o_ennemisVide'>Aucune alliance ennemie : ajoute une section « ===== GUERRE ===== » au sujet « Réglages de l'extension » du forum.</p>";
     let colonnes = Ennemis.colonnesMontrees(),
+      choisies = Ennemis.colonnesChoisies(),
       vue = Ennemis.vue(),
+      // sélecteur de colonnes en haut de la page : une case par colonne
+      // affichable, puis « Valider la sélection » (demande du mainteneur,
+      // 02/01/2027). Pseudo et TdC actuel sont toujours montrés, donc absents.
+      cases = ENNEMIS_COLONNES.map(
+        (c) =>
+          `<label class='o_ennemisCaseColonne'><input type='checkbox' data-colonne='${c.cle}'${choisies.indexOf(c.cle) >= 0 ? " checked" : ""}/> ${c.label}</label>`,
+      ).join(""),
+      selecteur =
+        `<div class='o_ennemisColonnesChoix'><div class='o_ennemisCases'>${cases}</div>` +
+        `<button type='button' class='dt-button o_ennemisValiderColonnes'>Valider la sélection</button></div>`,
       bouton = (v, t) =>
         `<button type='button' class='dt-button o_ennemisVue${vue == v ? " o_ennemisVueActive" : ""}' data-vue='${v}'>${t}</button>`,
       barre = `<div class='o_ennemisBarre'>${bouton("alliance", "Par alliance")}${bouton("groupe", "Regroupé")}</div>`,
@@ -305,7 +389,7 @@ class Ennemis {
         )
         .join("");
     }
-    return barre + `<div class='o_ennemisTables'>${corps}</div>`;
+    return selecteur + barre + `<div class='o_ennemisTables'>${corps}</div>`;
   }
   /**
    * Montre la vue dans le conteneur : « Chargement… », puis les tableaux une
@@ -339,6 +423,14 @@ class Ennemis {
     $conteneur.html(Ennemis.contenu(data));
     $conteneur.find(".o_ennemisVue").on("click", (e) => {
       localStorage.setItem(CLE_VUE_ENNEMIS, $(e.currentTarget).data("vue"));
+      Ennemis._brancherVues($conteneur, data);
+    });
+    $conteneur.find(".o_ennemisValiderColonnes").on("click", () => {
+      let cles = $conteneur
+        .find(".o_ennemisCases input:checked")
+        .map((i, c) => $(c).data("colonne"))
+        .get();
+      Ennemis.choisirColonnes(cles);
       Ennemis._brancherVues($conteneur, data);
     });
   }

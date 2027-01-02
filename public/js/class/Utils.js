@@ -202,16 +202,8 @@ const AFFICHAGES_FZZZ = {
   membresFloodsRetour:
     "Retour d'une attaque lancée au chargement de la page (comme la vue « Temps de trajet »)",
   membresFloodsEtat: "État de la colonie (colonne « Etat » du jeu)",
-  // colonnes de la page « Ennemis » du menu Guerre (ENNEMIS_COLONNES)
-  guerreEnnemisRang: "Rang",
-  guerreEnnemisTdc: "TdC actuel",
-  guerreEnnemisDernier: "Date dernier mouvement",
-  guerreEnnemisTotal: "Variation totale de TdC (nos floods sur lui)",
-  guerreEnnemisProchain: "Date du prochain mouvement",
-  guerreEnnemisVariation: "Prochaine variation de TdC",
-  guerreEnnemisFinal: "TdC final",
-  guerreEnnemisTrajet: "Temps de trajet (à ta Vitesse d'attaque)",
-  guerreEnnemisRetour: "Retour (arrivée d'une attaque lancée maintenant)",
+  // les colonnes de la page « Ennemis » du menu Guerre sont choisies en haut de
+  // la page (fzzz_ennemisColonnes), pas dans les Préférences
   evolutionEnCours:
     "Tableau « Construction(s) / Recherche(s) en cours » à la place des lignes du jeu",
   retourAnnuler: "Lien « Retour » à côté de « Je confirme » quand on annule",
@@ -332,17 +324,6 @@ const AFFICHAGES_REGLABLES = {
   membresFloodsTrajet: false,
   membresFloodsRetour: true,
   membresFloodsEtat: false,
-  // colonnes de la page « Ennemis » du menu Guerre (mêmes défauts que la vue
-  // « Floods et chasses en cours » de la page Membres)
-  guerreEnnemisRang: false,
-  guerreEnnemisTdc: true,
-  guerreEnnemisDernier: false,
-  guerreEnnemisTotal: false,
-  guerreEnnemisProchain: false,
-  guerreEnnemisVariation: false,
-  guerreEnnemisFinal: false,
-  guerreEnnemisTrajet: true,
-  guerreEnnemisRetour: true,
   rappelExport: true,
   lanceurChasse: true,
   // colonne du tableau des chasses, masquée par défaut (mainteneur, 09/12/2026)

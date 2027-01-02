@@ -91,18 +91,8 @@ const ONGLETS_PARAMETRE = [
     id: "Guerre",
     titre: "Guerre",
     pages: [],
-    // colonnes de la page « Ennemis » (ENNEMIS_COLONNES dans Ennemis.js)
-    affichages: [
-      "guerreEnnemisRang",
-      "guerreEnnemisTdc",
-      "guerreEnnemisDernier",
-      "guerreEnnemisTotal",
-      "guerreEnnemisProchain",
-      "guerreEnnemisVariation",
-      "guerreEnnemisFinal",
-      "guerreEnnemisTrajet",
-      "guerreEnnemisRetour",
-    ],
+    // les colonnes de la page « Ennemis » se choisissent en haut de la page
+    affichages: [],
   },
   { id: "Partage", titre: "Partage de données", pages: [], affichages: ["rappelExport"] },
   { id: "Pages", titre: "Pages", pages: [], affichages: [] },
@@ -1305,8 +1295,8 @@ class BoiteParametre extends Boite {
         this.section(
           "Ennemis",
           this.aide(
-            `Colonnes de la page « Ennemis » : les alliances ennemies (section « ===== GUERRE ===== » du sujet « ${TITRE_REGLAGES} » du forum caché) et nos floods et chasses sur elles. Le pseudo est toujours montré.`,
-          ) + this.cases("Guerre"),
+            `La page « Ennemis » montre les alliances ennemies (section « ===== GUERRE ===== » du sujet « ${TITRE_REGLAGES} » du forum caché) et nos floods et chasses sur elles. Les colonnes à afficher se choisissent en haut de la page même (cases puis « Valider la sélection ») ; le pseudo et le TdC actuel sont toujours montrés.`,
+          ),
         ) +
         PAGES.map(
           (p) =>

@@ -304,6 +304,72 @@ var chrome = (function () {
     return ADRESSE_REPONSE_SHEET.test(adresse) ? adresse : "";
   }
 
+  // origine du backend Supabase de la salle de guerre, et ses chemins auth/rest
+  const ORIGINE_SUPABASE = /^https:\/\/[a-z0-9]+\.supabase\.co$/i;
+  const CHEMIN_SUPABASE = /^\/(auth|rest)\/v1\//;
+
+  /**
+   * Requête au backend Supabase de la salle de guerre (URL et clé publishable
+   * dans les réglages de l'alliance) : origine Supabase seulement, en-têtes
+   * typés (apikey, Bearer, Content-Profile). GM.xmlHttpRequest quand le
+   * gestionnaire n'a que lui (Userscripts sur Safari iOS) ; @connect * couvre
+   * supabase.co (accès demandé par le gestionnaire au premier envoi).
+   */
+  function requeteGuerre(m) {
+    let origine = "",
+      chemin = "";
+    try {
+      let u = new URL(String(m.url));
+      origine = u.origin;
+      chemin = u.pathname;
+    } catch (e) {
+      return Promise.resolve({ erreur: "requete" });
+    }
+    if (
+      !ORIGINE_SUPABASE.test(origine) ||
+      !CHEMIN_SUPABASE.test(chemin) ||
+      !["GET", "POST", "PATCH"].includes(m.methode) ||
+      !/^[\w-]+$/.test(String(m.cle || "")) ||
+      (m.jeton !== undefined && !/^[\w.-]+$/.test(String(m.jeton))) ||
+      (m.profile !== undefined && !/^[a-z_]+$/.test(String(m.profile))) ||
+      (m.prefer !== undefined && !/^[\w=-]+$/.test(String(m.prefer)))
+    )
+      return Promise.resolve({ erreur: "requete" });
+    /** @type {Object<string, string>} */
+    let entetes = { apikey: m.cle };
+    if (m.jeton !== undefined) entetes.Authorization = "Bearer " + m.jeton;
+    if (m.profile !== undefined) entetes["Content-Profile"] = m.profile;
+    if (m.prefer !== undefined) entetes.Prefer = m.prefer;
+    if (m.corps !== undefined) entetes["Content-Type"] = "application/json";
+    let xhr =
+      typeof GM_xmlhttpRequest == "function"
+        ? GM_xmlhttpRequest
+        : typeof GM != "undefined" && GM && typeof GM.xmlHttpRequest == "function"
+          ? GM.xmlHttpRequest
+          : null;
+    if (!xhr) return Promise.resolve({ erreur: "reseau" });
+    return new Promise((resoudre) => {
+      xhr({
+        method: m.methode,
+        url: m.url,
+        headers: entetes,
+        data: m.corps === undefined ? undefined : JSON.stringify(m.corps),
+        timeout: 20000,
+        onload: (r) => {
+          let donnees = {};
+          try {
+            donnees = JSON.parse(r.responseText);
+          } catch (e) {
+            /* réponse vide ou non JSON (204…) */
+          }
+          resoudre({ ok: r.status >= 200 && r.status < 300, statut: r.status, donnees });
+        },
+        onerror: (r) => resoudre({ erreur: "reseau", detail: detailEchec(r) }),
+        ontimeout: () => resoudre({ erreur: "delai" }),
+      });
+    });
+  }
+
   // Horloge : heure d'envoi et en-tête Date des requêtes vers le jeu (lecture seule)
   const cleHorloge = `fzzz_horloge_${location.hostname.split(".")[0]}`;
   function echantillon(envoi, entete) {
@@ -362,6 +428,7 @@ var chrome = (function () {
         let type = message && message.type;
         if (type == "fzzz_ouaf") return requeteOuaf(message);
         if (type == "fzzz_sheet") return requeteSheet(message);
+        if (type == "fzzz_guerre") return requeteGuerre(message);
         if (type == "fzzz_majVerifier")
           return Promise.resolve({ statut: "userscript", url: adresseScript() });
         return Promise.resolve(undefined);

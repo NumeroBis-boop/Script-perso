@@ -230,7 +230,7 @@ class Journal {
       .replace(/(\b\w*_mdp=)[^&;\s"'<>]+/gi, "$1…")
       .replace(/(\bBearer\s+)[^\s"'<>,;]+/gi, "$1…")
       .replace(
-        /("(?:mot_de_passe|code|password|token|jeton|cookie|autorisation|authorization)"\s*:\s*)"[^"]*"/gi,
+        /("(?:mot_de_passe|code|password|token|jeton|cookie|autorisation|authorization|access_token|refresh_token|apikey)"\s*:\s*)"[^"]*"/gi,
         '$1"…"',
       );
   }
