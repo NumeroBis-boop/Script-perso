@@ -247,15 +247,15 @@ class Ennemis {
    */
   static _tableau(membres, colonnes, avecAlliance) {
     let entetes =
-        "<th>Pseudo</th>" +
-        (avecAlliance ? "<th>Alliance</th>" : "") +
+        "<th class='o_ennemisGauche'>Pseudo</th>" +
+        (avecAlliance ? "<th class='o_ennemisGauche'>Alliance</th>" : "") +
         colonnes.map((c) => `<th>${c.titre}</th>`).join(""),
       lignes = membres
         .map(
           (m) =>
             "<tr>" +
             `<td class='o_ennemisPseudo'><a href='Membre.php?Pseudo=${encodeURIComponent(m.pseudo)}'>${Utils.echapper(m.pseudo)}</a></td>` +
-            (avecAlliance ? `<td>${Utils.echapper(m.tag)}</td>` : "") +
+            (avecAlliance ? `<td class='o_ennemisGauche'>${Utils.echapper(m.tag)}</td>` : "") +
             colonnes.map((c) => `<td>${Ennemis._cellule(c.cle, m)}</td>`).join("") +
             "</tr>",
         )

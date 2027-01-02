@@ -58,22 +58,18 @@ class PageGuerre {
     return !Utils.sansConfigAlliance() && Utils.estTesteur();
   }
   /**
-   * En-tête « Guerre » puis les 6 entrées, après la dernière entrée de
-   * l'extension (Stats membres, sinon Carte, sinon « Membres »). Réservé aux
-   * testeurs tant que la section est en construction (PageGuerre.actif).
-   * L'entrée « Site de guerre » n'est ajoutée que si son adresse est réglée.
+   * Séparateur « Guerre » pleine largeur puis les entrées, ajoutés à la fin du
+   * menu Alliance (après les entrées du jeu), pour garder le menu tel quel.
+   * Réservé aux testeurs tant que la section est en construction
+   * (PageGuerre.actif). L'entrée « Site de guerre » n'est ajoutée que si son
+   * adresse est réglée.
    *
    * @static
    * @method ajouterMenu
    */
   static ajouterMenu() {
-    let $membres = $("#menuAlliance .boutonMembres");
-    if (!$membres.length || $("#o_ongletGuerreEnnemis").length || !PageGuerre.actif()) return;
-    let $apres = $("#o_ongletStatsMembres").length
-      ? $("#o_ongletStatsMembres")
-      : $("#o_ongletCarte").length
-        ? $("#o_ongletCarte")
-        : $membres;
+    let $menu = $("#menuAlliance");
+    if (!$menu.length || $("#o_ongletGuerreEnnemis").length || !PageGuerre.actif()) return;
     let entrees = PAGES_GUERRE.map(
       (p) =>
         `<li><a id='o_ongletGuerre${p.cle}' class='o_ongletGuerre ${p.icone}' href='alliance.php?Membres${p.hash}'><span></span>${p.titre}</a></li>`,
@@ -84,9 +80,11 @@ class PageGuerre {
     let site = url
       ? `<li><a id='o_ongletGuerreSite' class='o_ongletGuerre boutonEnnemies' href='${url}' target='_blank' rel='noopener'><span></span>Site de guerre</a></li>`
       : "";
-    $apres
-      .parent()
-      .after(`<li class='o_menuGuerreTitre'><span></span>Guerre</li>${entrees}${site}`);
+    // Après la dernière entrée du jeu (les li du menu sont en float:left, 3
+    // colonnes) : un séparateur pleine largeur (float:none, clear:both) qui porte
+    // les deux barres et le titre rouge « Guerre », puis les vues en float comme
+    // les autres entrées. Injecter au milieu cassait la grille de floats.
+    $menu.append(`<li class='o_menuGuerreTitre'>Guerre</li>${entrees}${site}`);
   }
   /**
    * Sur la page Membres : au clic d'une entrée ou à l'arrivée par son #hash
