@@ -2,7 +2,7 @@
 // @name           Fzzz
 // @name:fr        Extension OUAF
 // @namespace      https://github.com/NumeroBis-boop/Fzzz
-// @version        1.201.0
+// @version        1.201.1
 // @description    Outils perso
 // @description:fr Outils perso
 // @author         Hraesvelg (Outiiil), GuiEpi (Toolzzz), NumeroBis-boop (Fzzz)
@@ -33,107 +33,107 @@
 // @connect        *
 // @connect        script.google.com
 // @connect        script.googleusercontent.com
-// @resource       fzzzBase https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/ouaf-autorisation.html
-// @resource       fzzzCss0 https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/css/outiiil.css
-// @resource       fzzzCss1 https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/css/toasts.css
-// @resource       fzzzCss2 https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/css/datatables.css
-// @resource       fzzzJs0 https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/highcharts_6.0.7.js
-// @resource       fzzzJs1 https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/highcharts-more.js
-// @resource       fzzzJs2 https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/highcharts-data.js
-// @resource       fzzzJs3 https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/highcharts-stock.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/userscript/shim.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/bootstrap.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/jquery_3.2.1.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/jquery-ui_1.12.1.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/jquery-ui-touch-punch_0.2.3.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/jquery-datetimepicker_1.6.3.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/jquery-toast_1.3.1.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/globalize_0.1.1.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/globalize-locale-fr.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/clipboard_1.7.1.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/datatables_1.10.16.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/numeral_2.0.6.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/numeral-locale-fr.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/moment_2.19.1.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/moment-locale-fr.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/moment-duration-format.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/moment-timezone_0.5.48.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Journal.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Fuseau.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Requetes.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/data/menuRapide.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Utils.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/ReglagesAlliance.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/ExportJoueurs.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/ExportRapports.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/ExportCG.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/GuerreSite.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Classeur.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Alliance.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Armee.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/AttaqueLancee.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Entrepots.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/DelaiRessources.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/ConseilRecherche.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Deblocage.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Chasse.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Combat.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Horloge.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Joueur.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Nouveautes.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Tutoriel.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/MiseAJour.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/OuafSuivi.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/Parametre.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/RappelExport.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/SuiviMembres.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/EnvoiJournal.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/EnvoiReglages.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/ProfilConvois.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/ExportAuto.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/VerifConvois.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/SimulationChasse.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/ModeleChasse.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/LanceurChasse.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/AlerteFloods.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/TroupesDehors.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/class/UnitesGardees.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/boite/ComptePlus.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/boite/Radar.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/boite/Dock.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/boite/Journal.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/boite/Boite.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/boite/ImportArmee.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/boite/Synthese.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/boite/Chasse.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/boite/Combat.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/boite/Parametres.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/boite/Rapport.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/AllianceFzzz.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Alliance.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Armee.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Attaquer.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Chat.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/ChatGif.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/CommerceFzzz.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Commerce.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Compte.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Construction.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Description.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Laboratoire.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/MessagerieFzzz.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Messagerie.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/PartageChasses.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/ConvoisForum.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Profil.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Reine.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Ressource.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/StatsMembres.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/MultiFlood.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Guerre.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Ennemis.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/page/Simulateur.js
-// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/content.js
+// @resource       fzzzBase https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/ouaf-autorisation.html
+// @resource       fzzzCss0 https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/css/outiiil.css
+// @resource       fzzzCss1 https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/css/toasts.css
+// @resource       fzzzCss2 https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/css/datatables.css
+// @resource       fzzzJs0 https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/highcharts_6.0.7.js
+// @resource       fzzzJs1 https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/highcharts-more.js
+// @resource       fzzzJs2 https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/highcharts-data.js
+// @resource       fzzzJs3 https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/highcharts-stock.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/userscript/shim.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/bootstrap.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/jquery_3.2.1.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/jquery-ui_1.12.1.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/jquery-ui-touch-punch_0.2.3.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/jquery-datetimepicker_1.6.3.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/jquery-toast_1.3.1.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/globalize_0.1.1.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/globalize-locale-fr.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/clipboard_1.7.1.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/datatables_1.10.16.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/numeral_2.0.6.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/numeral-locale-fr.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/moment_2.19.1.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/moment-locale-fr.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/moment-duration-format.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/moment-timezone_0.5.48.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Journal.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Fuseau.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Requetes.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/data/menuRapide.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Utils.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/ReglagesAlliance.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/ExportJoueurs.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/ExportRapports.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/ExportCG.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/GuerreSite.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Classeur.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Alliance.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Armee.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/AttaqueLancee.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Entrepots.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/DelaiRessources.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/ConseilRecherche.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Deblocage.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Chasse.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Combat.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Horloge.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Joueur.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Nouveautes.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Tutoriel.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/MiseAJour.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/OuafSuivi.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/Parametre.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/RappelExport.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/SuiviMembres.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/EnvoiJournal.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/EnvoiReglages.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/ProfilConvois.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/ExportAuto.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/VerifConvois.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/SimulationChasse.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/ModeleChasse.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/LanceurChasse.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/AlerteFloods.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/TroupesDehors.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/class/UnitesGardees.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/boite/ComptePlus.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/boite/Radar.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/boite/Dock.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/boite/Journal.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/boite/Boite.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/boite/ImportArmee.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/boite/Synthese.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/boite/Chasse.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/boite/Combat.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/boite/Parametres.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/boite/Rapport.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/AllianceFzzz.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Alliance.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Armee.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Attaquer.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Chat.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/ChatGif.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/CommerceFzzz.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Commerce.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Compte.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Construction.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Description.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Laboratoire.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/MessagerieFzzz.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Messagerie.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/PartageChasses.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/ConvoisForum.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Profil.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Reine.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Ressource.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/StatsMembres.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/MultiFlood.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Guerre.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Ennemis.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/page/Simulateur.js
+// @require        https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/content.js
 // ==/UserScript==
 
 // Fichier généré par scripts/userscript.ts : ne pas modifier à la main.
@@ -169,14 +169,14 @@ function fzzzScript(nom, url) {
     return "";
   }
 }
-fzzzStyle("fzzzCss0", "https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/css/outiiil.css");
-fzzzStyle("fzzzCss1", "https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/css/toasts.css");
-fzzzStyle("fzzzCss2", "https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/css/datatables.css");
+fzzzStyle("fzzzCss0", "https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/css/outiiil.css");
+fzzzStyle("fzzzCss1", "https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/css/toasts.css");
+fzzzStyle("fzzzCss2", "https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/css/datatables.css");
 
 // Bibliothèques réservées à certaines pages (voir wxt.config.ts), exécutées seulement là.
 if (["/alliance.php","/messagerie.php"].some((p) => location.pathname.toLowerCase().startsWith(p))) {
-  eval(fzzzScript("fzzzJs0", "https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/highcharts_6.0.7.js") + "\n;"); // js/lib/highcharts_6.0.7.js
-  eval(fzzzScript("fzzzJs1", "https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/highcharts-more.js") + "\n;"); // js/lib/highcharts-more.js
-  eval(fzzzScript("fzzzJs2", "https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/highcharts-data.js") + "\n;"); // js/lib/highcharts-data.js
-  eval(fzzzScript("fzzzJs3", "https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@625e417372902f6f49c64aefa5e2f875c2fa9ba8/public/js/lib/highcharts-stock.js") + "\n;"); // js/lib/highcharts-stock.js
+  eval(fzzzScript("fzzzJs0", "https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/highcharts_6.0.7.js") + "\n;"); // js/lib/highcharts_6.0.7.js
+  eval(fzzzScript("fzzzJs1", "https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/highcharts-more.js") + "\n;"); // js/lib/highcharts-more.js
+  eval(fzzzScript("fzzzJs2", "https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/highcharts-data.js") + "\n;"); // js/lib/highcharts-data.js
+  eval(fzzzScript("fzzzJs3", "https://cdn.jsdelivr.net/gh/NumeroBis-boop/Script-perso@bb4f7c9b6ca3467e5aa56d753686023baa4c2aad/public/js/lib/highcharts-stock.js") + "\n;"); // js/lib/highcharts-stock.js
 }
