@@ -23,6 +23,8 @@
 // mot de passe et session : stockage de l'extension, propres au serveur (Utils.cleServeur)
 const CLE_GUERRE_CODE = "fzzz_guerreCode";
 const CLE_GUERRE_SESSION = "fzzz_guerreSession";
+// identifiant de connexion saisi (défaut : le pseudo in-game), par serveur
+const CLE_GUERRE_IDENTIFIANT = "fzzz_guerreIdentifiant";
 // dernier envoi (clic), pour Préférences → Guerre : localStorage du jeu, propre au serveur
 const CLE_GUERRE_VA = "fzzz_guerreEnvoi";
 // source déclarée au dépôt de RC (rc_deposer : p_source)
@@ -137,6 +139,37 @@ class GuerreSite {
    */
   static motDePasse() {
     return GuerreSite._lire(CLE_GUERRE_CODE, "").then((v) => String(v || ""));
+  }
+
+  /**
+   * Identifiant de connexion au site, saisi par le joueur, par défaut son pseudo
+   * in-game. Le site en fait l'e-mail technique fzz.<identifiant>@domaine (règle
+   * du site confirmée dans son backend.js). Distinct du pseudo du jeu, qui sert
+   * à lire les RC ; un joueur libre d'en mettre un autre.
+   *
+   * @static
+   * @method identifiantSaisi
+   * @return {Promise<String>}
+   */
+  static identifiantSaisi() {
+    return GuerreSite._lire(CLE_GUERRE_IDENTIFIANT, "").then(
+      (v) => String(v || "").trim() || String((monProfil && monProfil.pseudo) || "").trim(),
+    );
+  }
+
+  /**
+   * Garde l'identifiant de connexion ; vide ou égal au pseudo in-game → défaut
+   * (on ne garde que s'il diffère, pour suivre un changement de pseudo).
+   *
+   * @static
+   * @method choisirIdentifiant
+   * @param {String} id
+   * @return {Promise}
+   */
+  static choisirIdentifiant(id) {
+    let v = String(id || "").trim(),
+      pseudo = String((monProfil && monProfil.pseudo) || "").trim();
+    return GuerreSite._garder(CLE_GUERRE_IDENTIFIANT, v && v != pseudo ? v : null);
   }
 
   /**
@@ -321,11 +354,11 @@ class GuerreSite {
    * @return {Promise<{ok: Boolean, message?: String}>}
    */
   static connecter(pwd, creer) {
-    let pseudo = monProfil.pseudo,
-      action = creer ? GuerreSite.creerCompte(pseudo, pwd) : GuerreSite.seConnecter(pseudo, pwd);
-    return action.then((r) => {
-      if (!r.ok) return r;
-      return GuerreSite._garder(CLE_GUERRE_CODE, pwd).then(() => ({ ok: true }));
+    return GuerreSite.identifiantSaisi().then((id) => {
+      let action = creer ? GuerreSite.creerCompte(id, pwd) : GuerreSite.seConnecter(id, pwd);
+      return action.then((r) =>
+        r.ok ? GuerreSite._garder(CLE_GUERRE_CODE, pwd).then(() => ({ ok: true })) : r,
+      );
     });
   }
 
@@ -442,61 +475,64 @@ class GuerreSite {
    *
    * @static
    * @method envoyer
-   * @param {String} [pseudo]
    * @return {Promise<{ok: Boolean, message: String, va?: Object, rc?: Object}>}
    */
-  static envoyer(pseudo = monProfil && monProfil.pseudo) {
+  static envoyer() {
     if (!GuerreSite.actif())
       return Promise.resolve({
         ok: false,
         message: "Salle de guerre indisponible (config de l'alliance ou statut testeur).",
       });
-    return GuerreSite.motDePasse().then((pwd) => {
-      if (!pwd)
-        return {
-          ok: false,
-          message: "Connecte-toi d'abord à la salle de guerre dans Préférences → Guerre.",
-        };
-      let va = monProfil.niveauRecherche && monProfil.niveauRecherche[6],
-        pVa = Joueur.vaConnue(va)
-          ? GuerreSite.envoyerVa(va, pseudo).then((r) => ({ ...r, va }))
-          : Promise.resolve({ ok: true, ignore: true }),
-        pRc = GuerreSite.collecterRcs(pseudo).then(
-          (textes) =>
-            textes.length
-              ? GuerreSite.deposerRc(textes, SOURCE_RC, pseudo).then((r) => ({
-                  ...r,
-                  nb: textes.length,
-                }))
-              : { ok: true, nb: 0 },
-          (e) => ({ ok: false, message: "lecture des RC : " + ((e && e.message) || e) }),
-        );
-      return Promise.all([pVa, pRc]).then(([rVa, rRc]) => {
-        GuerreSite._garderVa({
-          le: Horloge.serveur().format("YYYY-MM-DD HH:mm"),
-          va: rVa.ignore ? null : rVa.va,
-          vaOk: !!rVa.ok,
-          rc: rRc.nb || 0,
-          rcOk: !!rRc.ok,
+    return Promise.all([GuerreSite.identifiantSaisi(), GuerreSite.motDePasse()]).then(
+      ([id, pwd]) => {
+        if (!pwd)
+          return {
+            ok: false,
+            message: "Connecte-toi d'abord à la salle de guerre dans Préférences → Guerre.",
+          };
+        // identifiant pour la connexion ; pseudo du jeu pour lire les RC
+        let pseudoJeu = monProfil && monProfil.pseudo,
+          va = monProfil.niveauRecherche && monProfil.niveauRecherche[6],
+          pVa = Joueur.vaConnue(va)
+            ? GuerreSite.envoyerVa(va, id).then((r) => ({ ...r, va }))
+            : Promise.resolve({ ok: true, ignore: true }),
+          pRc = GuerreSite.collecterRcs(pseudoJeu).then(
+            (textes) =>
+              textes.length
+                ? GuerreSite.deposerRc(textes, SOURCE_RC, id).then((r) => ({
+                    ...r,
+                    nb: textes.length,
+                  }))
+                : { ok: true, nb: 0 },
+            (e) => ({ ok: false, message: "lecture des RC : " + ((e && e.message) || e) }),
+          );
+        return Promise.all([pVa, pRc]).then(([rVa, rRc]) => {
+          GuerreSite._garderVa({
+            le: Horloge.serveur().format("YYYY-MM-DD HH:mm"),
+            va: rVa.ignore ? null : rVa.va,
+            vaOk: !!rVa.ok,
+            rc: rRc.nb || 0,
+            rcOk: !!rRc.ok,
+          });
+          let parts = [
+            rVa.ignore
+              ? "VA inconnue (ouvre le Laboratoire)"
+              : rVa.ok
+                ? `VA ${rVa.va} envoyée`
+                : `VA en échec (${rVa.message || "?"})`,
+            rRc.ok
+              ? rRc.nb
+                ? `${rRc.nb} RC hors alliance envoyé(s)`
+                : "aucun RC hors alliance à envoyer"
+              : `RC en échec (${rRc.message || "?"})`,
+          ];
+          let ok = !!(rVa.ok && rRc.ok),
+            message = parts.join(" ; ");
+          ok ? Journal.info("Guerre", message) : Journal.erreur("Guerre", message);
+          return { ok, message, va: rVa, rc: rRc };
         });
-        let parts = [
-          rVa.ignore
-            ? "VA inconnue (ouvre le Laboratoire)"
-            : rVa.ok
-              ? `VA ${rVa.va} envoyée`
-              : `VA en échec (${rVa.message || "?"})`,
-          rRc.ok
-            ? rRc.nb
-              ? `${rRc.nb} RC hors alliance envoyé(s)`
-              : "aucun RC hors alliance à envoyer"
-            : `RC en échec (${rRc.message || "?"})`,
-        ];
-        let ok = !!(rVa.ok && rRc.ok),
-          message = parts.join(" ; ");
-        ok ? Journal.info("Guerre", message) : Journal.erreur("Guerre", message);
-        return { ok, message, va: rVa, rc: rRc };
-      });
-    });
+      },
+    );
   }
 
   /**

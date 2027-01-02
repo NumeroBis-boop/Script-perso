@@ -1290,8 +1290,28 @@ class BoiteParametre extends Boite {
       "Simulateur combat",
       "Consignes",
     ];
+    // section « Salle de guerre » : connexion au site de guerre (testeurs + config)
+    let salle =
+      typeof GuerreSite != "undefined" && GuerreSite.actif()
+        ? this.section(
+            "Salle de guerre",
+            `<p class='left small o_reglage'><label for='o_guerreId'>Identifiant (pseudo du site) :</label>
+                <input type='text' id='o_guerreId' autocomplete='off' spellcheck='false' style='width:12em; max-width:100%'/></p>
+              <p class='left small o_reglage'><label for='o_guerreCode'>Mot de passe :</label>
+                <input type='password' id='o_guerreCode' autocomplete='new-password' spellcheck='false' style='width:12em; max-width:100%'/>
+                <button type='button' id='o_guerreConnecter' class='o_button f_success'>Se connecter</button>
+                <button type='button' id='o_guerreCreer' class='o_button f_info'>Créer le compte</button>
+                <button type='button' id='o_guerreDeconnecter' class='o_button f_error'>Se déconnecter</button></p>
+              <p id='o_guerreEtat' class='left small'></p>
+              ${this.aide(
+                "Identifiant = ton pseudo du jeu par défaut ; tu peux en mettre un autre.",
+                "Le site de guerre fabrique son identifiant de connexion à partir de ce pseudo. « Créer le compte » envoie une demande d'accès que l'admin de la salle accepte ou refuse. « Se connecter » te relie au compte existant. Le mot de passe reste dans ton navigateur, dans l'espace privé de l'extension, et ne part qu'au site de guerre. Une fois connecté, le bouton « Envoyer au site de guerre » (Messagerie et page Ennemis) envoie ta VA et tes RC de combats hors alliance.",
+              )}`,
+          )
+        : "";
     $("#o_tabsParametreGuerre").append(
       this.aide("Les pages de la section « Guerre » du menu Alliance.") +
+        salle +
         this.section(
           "Ennemis",
           this.aide(
@@ -1303,7 +1323,54 @@ class BoiteParametre extends Boite {
             `<details class='o_sectionParam o_guerreSection'><summary class='o_titreParam'>${p}</summary><div class='left o_aideParam'>Réglages à venir.</div></details>`,
         ).join(""),
     );
+    if (salle) this.brancherSalleGuerre();
     return this;
+  }
+  /**
+   * Branche la section « Salle de guerre » : champ identifiant (défaut = pseudo
+   * in-game), mot de passe, et « Se connecter » / « Créer le compte » /
+   * « Se déconnecter ». Le mot de passe n'est pas réaffiché.
+   *
+   * @method brancherSalleGuerre
+   */
+  brancherSalleGuerre() {
+    let etat = () => GuerreSite.resume().then((t) => $("#o_guerreEtat").text(t));
+    GuerreSite.identifiantSaisi().then((id) => $("#o_guerreId").val(id));
+    etat();
+    $("#o_guerreId").on("change", () =>
+      GuerreSite.choisirIdentifiant(String($("#o_guerreId").val() || "")),
+    );
+    let connexion = (/** @type {Boolean} */ creer) => {
+      let pwd = String($("#o_guerreCode").val() || "").trim();
+      if (!pwd) {
+        $("#o_guerreEtat").html("<span class='red'>Entre un mot de passe.</span>");
+        return;
+      }
+      $("#o_guerreConnecter, #o_guerreCreer").prop("disabled", true);
+      GuerreSite.choisirIdentifiant(String($("#o_guerreId").val() || ""))
+        .then(() => GuerreSite.connecter(pwd, creer))
+        .then((r) => {
+          $("#o_guerreCode").val("");
+          if (r.ok)
+            $("#o_guerreEtat").html(
+              `<span class='green'>${creer ? "Demande d'accès envoyée." : "Connecté."}</span>`,
+            );
+          else
+            $("#o_guerreEtat").html(
+              `<span class='red'>${Utils.echapper(r.message || "échec")}</span>`,
+            );
+          return r.ok ? etat() : null;
+        })
+        .then(() => $("#o_guerreConnecter, #o_guerreCreer").prop("disabled", false));
+    };
+    $("#o_guerreConnecter").on("click", () => connexion(false));
+    $("#o_guerreCreer").on("click", () => connexion(true));
+    $("#o_guerreDeconnecter").on("click", () =>
+      GuerreSite.deconnecter().then(() => {
+        $("#o_guerreCode").val("");
+        etat();
+      }),
+    );
   }
   /**
    * Partage de données : une case par information relevée chaque jour pour le
